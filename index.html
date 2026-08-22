@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ЛебапТорг — аукцион</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#120a08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#120a08;
+    --surface:#1c1210;
+    --surface2:#241713;
+    --line:#3a2420;
+    --accent:#ff5a1f;
+    --accent2:#ffb020;
+    --text:#f5ece6;
+    --muted:#b89a8d;
+    --muted2:#6b4f45;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Manrope',sans-serif; -webkit-tap-highlight-color:transparent;}
+  body{padding-bottom:80px; overflow-x:hidden;}
+  .display{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.3px;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+
+  /* signature texture: faint hazard stripe divider, echoes auction-house barrier tape */
+  .hazard{
+    height:6px;
+    background:repeating-linear-gradient(135deg, var(--accent) 0 10px, transparent 10px 20px);
+    opacity:0.35;
+  }
+
+  header.top{
+    position:sticky; top:0; z-index:40;
+    background:rgba(18,10,8,0.94); backdrop-filter:blur(8px);
+    padding:16px 16px 12px; border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .brand .mark{display:flex; align-items:center; gap:9px;}
+  .brand .hammer{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .brand h1{font-size:22px; letter-spacing:0.5px;}
+  .brand h1 .sub{display:block; font-family:'Manrope'; text-transform:none; font-size:10.5px; letter-spacing:1.5px; color:var(--muted2); font-weight:700; margin-top:-2px;}
+  .brand .add-btn{
+    width:40px; height:40px; border-radius:12px; background:var(--surface2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--accent2);
+  }
+
+  .stat-strip{display:flex; gap:8px; overflow-x:auto; padding:2px 0; scrollbar-width:none;}
+  .stat-strip::-webkit-scrollbar{display:none;}
+  .stat-chip{
+    flex:0 0 auto; background:var(--surface); border:1px solid var(--line); border-radius:11px;
+    padding:8px 13px; display:flex; flex-direction:column; gap:1px; min-width:78px;
+  }
+  .stat-chip .n{font-family:'Oswald'; font-size:18px; color:var(--accent2);}
+  .stat-chip .l{font-size:10px; color:var(--muted2); font-weight:700; text-transform:uppercase; letter-spacing:0.4px;}
+
+  main{padding:18px 16px 0;}
+
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:20px 0 13px;}
+  .sec-head h2{font-size:19px;}
+  .sec-head .tag{font-size:11px; color:var(--muted2); font-weight:700; font-family:'Manrope';}
+
+  /* lot cards */
+  .lot-list{display:flex; flex-direction:column; gap:12px;}
+  .lot{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    display:flex; gap:12px; padding:12px; position:relative; overflow:hidden;
+  }
+  .lot.hot{border-color:rgba(255,90,31,0.5); box-shadow:0 0 0 1px rgba(255,90,31,0.15) inset;}
+  .lot .thumb{
+    width:88px; height:88px; border-radius:12px; flex:0 0 auto; background-size:cover; background-position:center;
+    background-color:var(--surface2); position:relative;
+  }
+  .lot .thumb .num{
+    position:absolute; top:-6px; left:-6px; background:var(--bg); border:1px solid var(--line);
+    color:var(--muted2); font-family:'JetBrains Mono'; font-size:9.5px; padding:2px 5px; border-radius:6px;
+  }
+  .lot .body{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .lot .title{font-size:14.5px; font-weight:700; line-height:1.25; margin-bottom:5px;}
+  .lot .price-row{display:flex; align-items:baseline; gap:6px; margin-bottom:7px;}
+  .lot .price{font-family:'Oswald'; font-size:20px; color:var(--accent2);}
+  .lot .price-label{font-size:10px; color:var(--muted2); font-weight:700;}
+  .lot .bottom-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto;}
+  .lot .timer{
+    font-family:'JetBrains Mono'; font-size:12px; font-weight:700; color:var(--accent);
+    display:flex; align-items:center; gap:5px;
+  }
+  .lot .timer .ring{
+    width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+  .lot .bid-btn{
+    background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#1a0e08; font-weight:800;
+    font-size:12.5px; padding:8px 14px; border-radius:9px; display:flex; align-items:center; gap:5px;
+    transition:transform 0.12s ease;
+  }
+  .lot .bid-btn:active{transform:scale(0.94);}
+  .lot .bid-count{
+    position:absolute; bottom:10px; right:10px; font-size:10px; color:var(--muted2); font-weight:700;
+  }
+
+  .empty{text-align:center; padding:50px 20px; color:var(--muted);}
+  .empty .display{font-size:20px; color:var(--text); margin-bottom:6px;}
+
+  /* how it works */
+  .how{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; margin:22px 0 20px;
+  }
+  .how h3{font-size:17px; margin-bottom:12px;}
+  .how ol{list-style:none; display:flex; flex-direction:column; gap:10px;}
+  .how li{display:flex; gap:11px; font-size:13px; color:var(--muted); line-height:1.4;}
+  .how li b{color:var(--text); font-weight:700;}
+  .how .step-n{
+    flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--surface2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono'; font-size:11px; color:var(--accent2);
+  }
+
+  .promo{
+    background:linear-gradient(145deg, rgba(255,90,31,0.14), rgba(255,176,32,0.05));
+    border:1px solid rgba(255,90,31,0.35); border-radius:16px; padding:18px; margin-bottom:22px;
+  }
+  .promo .display{font-size:19px; color:var(--accent2); margin-bottom:6px;}
+  .promo p{font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:13px;}
+  .promo .row{display:flex; gap:9px; flex-wrap:wrap;}
+  .promo a{
+    flex:1; min-width:130px; text-align:center; font-weight:700; font-size:13px; padding:11px; border-radius:10px;
+  }
+  .promo a.call{background:var(--accent); color:#1a0e08;}
+  .promo a.tg{background:var(--surface2); color:var(--text); border:1px solid var(--line);}
+
+  nav.bottom{
+    position:fixed; bottom:0; left:0; right:0; z-index:50;
+    background:rgba(18,10,8,0.97); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    display:flex; padding:8px 4px 10px;
+  }
+  nav.bottom button{
+    flex:1; background:transparent; display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--muted2); font-size:10.5px; font-weight:700; padding:6px 2px;
+  }
+  nav.bottom button .ic{font-size:19px;}
+  nav.bottom button.active{color:var(--accent2);}
+
+  /* new lot sheet */
+  .overlay{position:fixed; inset:0; background:rgba(10,6,4,0.9); z-index:100; display:none; align-items:flex-end; justify-content:center;}
+  .overlay.show{display:flex;}
+  .sheet{
+    width:100%; max-width:480px; background:var(--surface); border-radius:20px 20px 0 0;
+    padding:20px 18px 28px; max-height:90vh; overflow-y:auto; animation:up 0.25s ease;
+  }
+  @keyframes up{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .sheet .close{
+    width:34px; height:34px; border-radius:50%; background:var(--surface2); display:flex; align-items:center;
+    justify-content:center; font-size:16px; margin-left:auto; margin-bottom:8px;
+  }
+  .sheet h2{font-size:22px; margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.3px;}
+  .field input, .field textarea{
+    width:100%; background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:11px 13px;
+    color:var(--text); font-family:'Manrope'; font-size:14px; outline:none;
+  }
+  .field textarea{resize:none; min-height:70px;}
+  .submit-btn{
+    width:100%; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#1a0e08; font-weight:800;
+    font-size:14.5px; padding:14px; border-radius:11px; margin-top:6px;
+  }
+  .fee-note{
+    font-size:11.5px; color:var(--muted2); text-align:center; margin-top:10px; line-height:1.5;
+  }
+
+  .toast{
+    position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--surface2); border:1px solid var(--accent); border-radius:12px; padding:12px 18px;
+    font-size:13px; font-weight:700; z-index:200; transition:all 0.25s ease; pointer-events:none;
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">
+      <div class="hammer">🔨</div>
+      <h1>ЛебапТорг<span class="sub">Живой аукцион</span></h1>
+    </div>
+    <button class="add-btn" onclick="openNewLot()">+</button>
+  </div>
+  <div class="stat-strip" id="statStrip"></div>
+</header>
+
+<main>
+  <div class="sec-head">
+    <h2>🔥 Горячие лоты</h2>
+    <span class="tag" id="hotCount"></span>
+  </div>
+  <div class="lot-list" id="hotList"></div>
+
+  <div class="sec-head">
+    <h2>Все лоты</h2>
+    <span class="tag" id="allCount"></span>
+  </div>
+  <div class="lot-list" id="allList"></div>
+  <div id="emptyState" class="empty" style="display:none;">
+    <div class="display">Пока пусто</div>
+    <div>Стань первым — добавь лот</div>
+  </div>
+
+  <div class="hazard" style="margin:24px 0;"></div>
+
+  <div class="how">
+    <h3>Как это работает</h3>
+    <ol>
+      <li><span class="step-n">1</span><span>Присылаешь фото и стартовую цену — <b>оплата размещения 7 манат</b> на номер организатора</span></li>
+      <li><span class="step-n">2</span><span>Лот появляется в списке с таймером — <b>24 часа</b> на ставки</span></li>
+      <li><span class="step-n">3</span><span>Все делают ставки кнопками — видно всю историю торгов</span></li>
+      <li><span class="step-n">4</span><span>Время вышло — <b>победитель</b> получает контакт продавца напрямую</span></li>
+    </ol>
+  </div>
+
+  <div class="promo">
+    <div class="display">Разместить лот</div>
+    <p>Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.</p>
+    <div class="row">
+      <a class="call" href="tel:+99363778188">📞 +993 63 77 81 88</a>
+      <a class="tg" href="https://t.me/Yusupmur" target="_blank">✈️ Telegram</a>
+    </div>
+  </div>
+</main>
+
+<nav class="bottom" id="bottomNav">
+  <button class="active" data-page="home"><span class="ic">🔨</span>Лоты</button>
+  <button data-page="mine"><span class="ic">📦</span>Мои лоты</button>
+  <button data-page="add"><span class="ic">➕</span>Добавить</button>
+  <button data-page="rules"><span class="ic">📋</span>Правила</button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="close" onclick="closeSheet()">✕</div>
+    <h2>Новый лот</h2>
+    <div class="field">
+      <label>Название товара</label>
+      <input type="text" id="fName" placeholder="Например: iPhone 12, 64GB">
+    </div>
+    <div class="field">
+      <label>Стартовая цена, манат</label>
+      <input type="number" id="fPrice" placeholder="100">
+    </div>
+    <div class="field">
+      <label>Короткое описание</label>
+      <textarea id="fDesc" placeholder="Состояние, комплектация, причина продажи..."></textarea>
+    </div>
+    <div class="field">
+      <label>Твой номер для связи</label>
+      <input type="text" id="fPhone" placeholder="+993 6X XXX XXX">
+    </div>
+    <button class="submit-btn" onclick="submitLot()">Отправить организатору</button>
+    <div class="fee-note">Размещение — 7 манат. Лот выходит в эфир после оплаты на +993 63 77 81 88</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Демо-лоты — когда подключим Telegram-бота, данные будут приходить оттуда через API
+let lots = [
+  { id:1, title:"Велосипед горный Stels", price:340, bids:6, img:"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=80", ends: Date.now()+1000*60*47, phone:"+99363778188" },
+  { id:2, title:"Швейная машина Brother", price:180, bids:3, img:"https://images.unsplash.com/photo-1591075695119-91b1ae453e02?w=400&q=80", ends: Date.now()+1000*60*60*3, phone:"+99363778188" },
+  { id:3, title:"Ковёр туркменский ручной работы", price:520, bids:11, img:"https://images.unsplash.com/photo-1600166898405-da9535204843?w=400&q=80", ends: Date.now()+1000*60*20, phone:"+99363778188" },
+  { id:4, title:"Ноутбук Lenovo IdeaPad", price:900, bids:2, img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80", ends: Date.now()+1000*60*60*8, phone:"+99363778188" },
+];
+
+function fmtTime(ms){
+  if(ms <= 0) return "Завершён";
+  const h = Math.floor(ms/3600000);
+  const m = Math.floor((ms%3600000)/60000);
+  const s = Math.floor((ms%60000)/1000);
+  if(h > 0) return `${h}ч ${m}м`;
+  return `${m}м ${s}с`;
+}
+
+function renderStats(){
+  const totalLots = lots.length;
+  const totalBids = lots.reduce((a,l)=>a+l.bids,0);
+  const hot = lots.filter(l => l.ends - Date.now() < 1000*60*60).length;
+  document.getElementById("statStrip").innerHTML = `
+    <div class="stat-chip"><div class="n">${totalLots}</div><div class="l">Лотов сейчас</div></div>
+    <div class="stat-chip"><div class="n">${totalBids}</div><div class="l">Ставок сегодня</div></div>
+    <div class="stat-chip"><div class="n">${hot}</div><div class="l">Заканчиваются</div></div>
+  `;
+}
+
+function lotCard(l){
+  const remain = l.ends - Date.now();
+  const isHot = remain < 1000*60*60 && remain > 0;
+  return `
+    <div class="lot ${isHot ? 'hot' : ''}">
+      <div class="thumb" style="background-image:url('${l.img}')"><div class="num">#${String(l.id).padStart(3,'0')}</div></div>
+      <div class="body">
+        <div class="title">${l.title}</div>
+        <div class="price-row"><span class="price">${l.price} m</span><span class="price-label">текущая ставка</span></div>
+        <div class="bottom-row">
+          <div class="timer"><span class="ring"></span>${fmtTime(remain)}</div>
+          <button class="bid-btn" onclick="placeBid(${l.id})">🔨 +5m</button>
+        </div>
+      </div>
+      <div class="bid-count">${l.bids} ставок</div>
+    </div>
+  `;
+}
+
+function renderLots(){
+  const sorted = [...lots].sort((a,b)=>a.ends-b.ends);
+  const hot = sorted.filter(l => l.ends - Date.now() < 1000*60*60 && l.ends - Date.now() > 0);
+  const rest = sorted.filter(l => !hot.includes(l));
+
+  document.getElementById("hotCount").textContent = hot.length + " шт.";
+  document.getElementById("hotList").innerHTML = hot.map(lotCard).join("") || "";
+  document.getElementById("hotList").style.display = hot.length ? "flex" : "none";
+  document.querySelector('.sec-head:nth-of-type(1)').style.display = hot.length ? "flex" : "none";
+
+  document.getElementById("allCount").textContent = lots.length + " шт.";
+  document.getElementById("allList").innerHTML = rest.map(lotCard).join("");
+
+  document.getElementById("emptyState").style.display = lots.length === 0 ? "block" : "none";
+  renderStats();
+}
+
+function placeBid(id){
+  const lot = lots.find(l => l.id === id);
+  if(!lot) return;
+  lot.price += 5;
+  lot.bids += 1;
+  renderLots();
+  showToast(`🔨 Ставка принята — ${lot.price} m`);
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+}
+
+function openNewLot(){ document.getElementById("overlay").classList.add("show"); }
+function closeSheet(){ document.getElementById("overlay").classList.remove("show"); }
+document.getElementById("overlay").onclick = (e)=>{ if(e.target.id==="overlay") closeSheet(); };
+
+function submitLot(){
+  const name = document.getElementById("fName").value.trim();
+  const price = document.getElementById("fPrice").value.trim();
+  const phone = document.getElementById("fPhone").value.trim();
+  if(!name || !price || !phone){
+    showToast("Заполни название, цену и номер");
+    return;
+  }
+  const text = `Новый лот на ЛебапТорг:%0A${name}%0AСтарт: ${price} манат%0AОписание: ${document.getElementById("fDesc").value.trim()}%0AТелефон: ${phone}`;
+  window.open(`https://t.me/Yusupmur?text=${text}`, "_blank");
+  closeSheet();
+  showToast("Открываю Telegram для отправки лота...");
+}
+
+document.getElementById("bottomNav").querySelectorAll("button").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const page = btn.dataset.page;
+    if(page === "add"){ openNewLot(); btn.classList.remove("active"); document.querySelector('[data-page="home"]').classList.add("active"); return; }
+    if(page === "mine"){ showToast("Раздел «Мои лоты» появится после подключения бота"); }
+    if(page === "rules"){ document.querySelector('.how').scrollIntoView({behavior:"smooth"}); }
+  };
+});
+
+setInterval(renderLots, 1000);
+renderLots();
+
+// Регистрация service worker для установки как приложение
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
