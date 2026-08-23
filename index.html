@@ -3,362 +3,389 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>ЛебапТорг - Живой аукцион</title>
-    <!-- Официальный скрипт Telegram Web App -->
+    <!-- Подключаем Telegram Web App API -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #121212;
-            --card: #1a1a1a;
-            --border: #2a2a2a;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-secondary: #a0a0a0;
             --accent: #ff6600;
-            --text: #ffffff;
-            --text-secondary: #888888;
+            --btn-gray: #2c2c2c;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; }
-        
-        /* Шапка */
-        .header {
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 70px;
+        }
+
+        header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
-            background: var(--card);
-            border-bottom: 1px solid var(--border);
+            align-items: center;
+            padding: 15px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid #2a2a2a;
             position: sticky;
             top: 0;
             z-index: 100;
         }
-        .logo-area { display: flex; align-items: center; gap: 10px; }
-        .logo-icon { background: var(--accent); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-        .logo-title h1 { font-size: 16px; font-weight: bold; }
-        .logo-title p { font-size: 12px; color: var(--text-secondary); }
-        
-        .lang-btn { background: #2a2a2a; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .lang-btn:active { background: var(--accent); }
-        .add-btn { background: var(--accent); color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .add-btn:active { transform: scale(0.95); }
 
-        /* Список лотов */
-        .container { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-        .lot-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            padding: 12px;
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        .lot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .lot-id { background: #252525; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: var(--accent); font-weight: bold; }
-        .lot-stats { font-size: 12px; color: var(--text-secondary); }
-        
-        .lot-content { display: flex; gap: 12px; margin-bottom: 10px; }
-        .lot-img { width: 90px; height: 90px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 36px; background: #252525; border: 1px solid var(--border); }
-        .lot-info h3 { font-size: 15px; margin-bottom: 4px; }
-        .lot-price { font-size: 18px; font-weight: bold; color: var(--accent); margin-top: 4px; }
-        .lot-timer { font-size: 12px; color: #ffaa00; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 
-        /* Кнопки ставок */
-        .bids-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .logo-icon {
+            background: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text h1 {
+            font-size: 16px;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .lang-btn {
+            background: var(--btn-gray);
+            color: var(--text-main);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .add-lot-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            padding: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .lot-card {
+            background-color: var(--card-bg);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .lot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .lot-tag {
+            background: rgba(255, 102, 0, 0.15);
+            color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .lot-stats {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .lot-content {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .lot-img {
+            width: 90px;
+            height: 90px;
+            background: #282828;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .lot-info h3 {
+            font-size: 15px;
+            margin: 0 0 4px 0;
+        }
+
+        .lot-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 0 0 4px 0;
+        }
+
+        .lot-timer {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .bids-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
         .bid-btn {
-            background: #252525;
-            color: var(--text);
-            border: 1px solid var(--border);
+            background: var(--btn-gray);
+            color: var(--text-main);
+            border: none;
             padding: 10px 0;
             border-radius: 8px;
             font-size: 13px;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.1s;
-            text-align: center;
         }
-        .bid-btn:active { transform: scale(0.95); background: var(--accent); border-color: var(--accent); color: white; }
-        .bid-btn.main-bid { background: var(--accent); border-color: var(--accent); color: white; }
 
-        /* Нижнее меню */
+        .bid-btn.main {
+            background: var(--accent);
+            color: white;
+        }
+
+        .bid-btn:active {
+            transform: scale(0.96);
+        }
+
         .nav-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: var(--card);
-            border-top: 1px solid var(--border);
+            background: var(--card-bg);
+            border-top: 1px solid #2a2a2a;
             display: flex;
             justify-content: space-around;
             padding: 8px 0;
             z-index: 100;
         }
+
         .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            color: var(--text-secondary);
-            font-size: 11px;
-            text-decoration: none;
-            gap: 2px;
-            background: none;
-            border: none;
+            gap: 4px;
             cursor: pointer;
+            flex: 1;
         }
-        .nav-item.active { color: var(--accent); }
-        .nav-item span.icon { font-size: 18px; }
 
-        /* Модальные окна-подсказки */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+        .nav-item.active {
+            color: var(--accent);
         }
-        .modal-content {
-            background: var(--card);
-            border: 1px solid var(--border);
-            padding: 20px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 320px;
-            text-align: center;
+
+        .nav-icon {
+            font-size: 18px;
         }
-        .modal-content h3 { margin-bottom: 10px; color: var(--accent); }
-        .modal-content p { font-size: 14px; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.4; }
-        .modal-btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
     </style>
 </head>
 <body>
 
-    <!-- Шапка -->
-    <div class="header">
-        <div class="logo-area">
+    <header>
+        <div class="logo-container">
             <div class="logo-icon">🔨</div>
-            <div class="logo-title">
-                <h1 id="t-title">ЛебапТорг</h1>
-                <p id="t-subtitle">Живой аукцион</p>
+            <div class="logo-text">
+                <h1 id="title-app">ЛебапТорг</h1>
+                <p id="subtitle-app">Живой аукцион</p>
             </div>
         </div>
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <div class="header-actions">
             <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">Türkmençe</button>
-            <button class="add-btn" onclick="openAddModal()">+</button>
+            <button class="add-lot-btn" onclick="openAddLot()">+</button>
         </div>
-    </div>
+    </header>
 
-    <!-- Список товаров -->
-    <div class="container" id="lotsContainer">
-
+    <div class="container">
         <!-- Лот 1 -->
-        <div class="lot-card" data-lot="001">
+        <div class="lot-card">
             <div class="lot-header">
-                <span class="lot-id">#001</span>
-                <span class="lot-stats">👁 35 просмотров · 4 ставки</span>
+                <span class="lot-tag">#001</span>
+                <span class="lot-stats">👁 35 <span class="t-views">просмотров</span> · 4 <span class="t-bids">ставки</span></span>
             </div>
             <div class="lot-content">
                 <div class="lot-img">🚲</div>
                 <div class="lot-info">
-                    <h3 id="l1-name">Велосипед горный Stels</h3>
-                    <div class="lot-price" id="l1-price">340 m</div>
-                    <div class="lot-timer">⏳ 40м 46с</div>
+                    <h3>Велосипед горный Stels</h3>
+                    <p class="lot-price">340 m</p>
+                    <p class="lot-timer">⏳ 40м 46с</p>
                 </div>
             </div>
             <div class="bids-grid">
-                <button class="bid-btn main-bid" onclick="makeBid('001', 5)">🔨 +5 m</button>
-                <button class="bid-btn" onclick="makeBid('001', 10)">🔨 +10 m</button>
-                <button class="bid-btn" onclick="makeBid('001', 20)">🔨 +20 m</button>
+                <button class="bid-btn main" onclick="makeBid(1, 5)">🔨 +5 m</button>
+                <button class="bid-btn" onclick="makeBid(1, 10)">🔨 +10 m</button>
+                <button class="bid-btn" onclick="makeBid(1, 20)">🔨 +20 m</button>
             </div>
         </div>
 
         <!-- Лот 2 -->
-        <div class="lot-card" data-lot="002">
+        <div class="lot-card">
             <div class="lot-header">
-                <span class="lot-id">#002</span>
-                <span class="lot-stats">👁 19 просмотров · 2 ставки</span>
+                <span class="lot-tag">#002</span>
+                <span class="lot-stats">👁 19 <span class="t-views">просмотров</span> · 2 <span class="t-bids">ставки</span></span>
             </div>
             <div class="lot-content">
-                <div class="lot-img">🪡</div>
+                <div class="lot-img">🧵</div>
                 <div class="lot-info">
-                    <h3 id="l2-name">Швейная машина Brother</h3>
-                    <div class="lot-price" id="l2-price">180 m</div>
-                    <div class="lot-timer">⏳ 3ч 12м</div>
+                    <h3>Швейная машина Brother</h3>
+                    <p class="lot-price">180 m</p>
+                    <p class="lot-timer">⏳ 3ч 12м</p>
                 </div>
             </div>
             <div class="bids-grid">
-                <button class="bid-btn main-bid" onclick="makeBid('002', 5)">🔨 +5 m</button>
-                <button class="bid-btn" onclick="makeBid('002', 10)">🔨 +10 m</button>
-                <button class="bid-btn" onclick="makeBid('002', 20)">🔨 +20 m</button>
+                <button class="bid-btn main" onclick="makeBid(2, 5)">🔨 +5 m</button>
+                <button class="bid-btn" onclick="makeBid(2, 10)">🔨 +10 m</button>
+                <button class="bid-btn" onclick="makeBid(2, 20)">🔨 +20 m</button>
             </div>
         </div>
 
         <!-- Лот 3 -->
-        <div class="lot-card" data-lot="003">
+        <div class="lot-card">
             <div class="lot-header">
-                <span class="lot-id">#003</span>
-                <span class="lot-stats">👁 9 просмотров · 9 ставок</span>
+                <span class="lot-tag">#003</span>
+                <span class="lot-stats">👁 9 <span class="t-views">просмотров</span> · 9 <span class="t-bids">ставки</span></span>
             </div>
             <div class="lot-content">
                 <div class="lot-img">🖱️</div>
                 <div class="lot-info">
-                    <h3 id="l3-name">Мышь беспроводная</h3>
-                    <div class="lot-price" id="l3-price">150 m</div>
-                    <div class="lot-timer">⏳ 23ч 28м</div>
+                    <h3>Мышь беспроводная</h3>
+                    <p class="lot-price">150 m</p>
+                    <p class="lot-timer">⏳ 23ч 28м</p>
                 </div>
             </div>
             <div class="bids-grid">
-                <button class="bid-btn main-bid" onclick="makeBid('003', 5)">🔨 +5 m</button>
-                <button class="bid-btn" onclick="makeBid('003', 10)">🔨 +10 m</button>
-                <button class="bid-btn" onclick="makeBid('003', 20)">🔨 +20 m</button>
+                <button class="bid-btn main" onclick="makeBid(3, 5)">🔨 +5 m</button>
+                <button class="bid-btn" onclick="makeBid(3, 10)">🔨 +10 m</button>
+                <button class="bid-btn" onclick="makeBid(3, 20)">🔨 +20 m</button>
             </div>
-        </div>
-
-        <!-- Лот 4 -->
-        <div class="lot-card" data-lot="004">
-            <div class="lot-header">
-                <span class="lot-id">#004</span>
-                <span class="lot-stats">👁 62 просмотра · 8 ставок</span>
-            </div>
-            <div class="lot-content">
-                <div class="lot-img">🖥️</div>
-                <div class="lot-info">
-                    <h3 id="l4-name">Игровой ПК комплект</h3>
-                    <div class="lot-price" id="l4-price">2400 m</div>
-                    <div class="lot-timer">⏳ 5ч 40м</div>
-                </div>
-            </div>
-            <div class="bids-grid">
-                <button class="bid-btn main-bid" onclick="makeBid('004', 5)">🔨 +5 m</button>
-                <button class="bid-btn" onclick="makeBid('004', 10)">🔨 +10 m</button>
-                <button class="bid-btn" onclick="makeBid('004', 20)">🔨 +20 m</button>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Нижняя панель навигации -->
-    <div class="nav-bar">
-        <button class="nav-item active" onclick="switchTab('lots')"><span class="icon">🔨</span><span id="nav-lots">Лоты</span></button>
-        <button class="nav-item" onclick="openModal('archive')"><span class="icon">📦</span><span id="nav-archive">Архив</span></button>
-        <button class="nav-item" onclick="openAddModal()"><span class="icon">➕</span><span id="nav-add">Добавить</span></button>
-        <button class="nav-item" onclick="openModal('rules')"><span class="icon">📜</span><span id="nav-rules">Правила</span></button>
-    </div>
-
-    <!-- Универсальное модальное окно -->
-    <div class="modal" id="infoModal">
-        <div class="modal-content">
-            <h3 id="modalTitle">Информация</h3>
-            <p id="modalText">Текст сообщения...</p>
-            <button class="modal-btn" onclick="closeModal()">OK</button>
         </div>
     </div>
 
-    <!-- Скрипты управления -->
+    <!-- Нижнее меню -->
+    <nav class="nav-bar">
+        <button class="nav-item active" onclick="switchTab(this)">
+            <span class="nav-icon">🔨</span>
+            <span id="nav-lots">Лоты</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this)">
+            <span class="nav-icon">📦</span>
+            <span id="nav-archive">Архив</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this)">
+            <span class="nav-icon">➕</span>
+            <span id="nav-add">Добавить</span>
+        </button>
+        <button class="nav-item" onclick="switchTab(this)">
+            <span class="nav-icon">📜</span>
+            <span id="nav-rules">Правила</span>
+        </button>
+    </nav>
+
     <script>
         let tg = window.Telegram.WebApp;
-        tg.expand(); // Развернуть на весь экран
+        tg.expand();
 
         let currentLang = 'ru';
 
-        // Тексты для языков
-        const texts = {
+        const translations = {
             ru: {
-                title: "ЛебапТорг",
                 subtitle: "Живой аукцион",
                 navLots: "Лоты",
                 navArchive: "Архив",
                 navAdd: "Добавить",
                 navRules: "Правила",
-                archiveTitle: "Архив лотов",
-                archiveText: "Здесь будут отображаться завершенные аукционы.",
-                rulesTitle: "Правила аукциона",
-                rulesText: "1. Делайте ставки обдуманно.\n2. Выигравший обязан выйти на связь.\n3. Запрещен флуд.",
-                addTitle: "Добавить лот",
-                addText: "Чтобы добавить новый лот, перейдите в чат с ботом и отправьте команду.",
-                l1: "Велосипед горный Stels",
-                l2: "Швейная машина Brother",
-                l3: "Мышь беспроводная",
-                l4: "Игровой ПК комплект"
+                bidSuccess: "Ставка успешно принята!"
             },
             tm: {
-                title: "LebapSöwda",
                 subtitle: "Janly söwda",
                 navLots: "Lotlar",
-                navArchive: "Arhiw",
+                navArchive: "Arhiv",
                 navAdd: "Goşmak",
                 navRules: "Düzgünler",
-                archiveTitle: "Lotlar arhiwi",
-                archiveText: "Bu ýerde tamamlanan söwdalar görkeziler.",
-                rulesTitle: "Söwda düzgünleri",
-                rulesText: "1. Bäsleşikli bahalary ünsli beriň.\n2. Ýeňiji habarlaşmaly.\n3. Düzgün bozmak gadagan.",
-                addTitle: "Lot goşmak",
-                addText: "Täze lot goşmak üçin bot bilen söhbetdeşlige geçiň.",
-                l1: "Stels dag welosipedi",
-                l2: "Brother tikin maşyny",
-                l3: "Simsiz syçan",
-                l4: "Oýun kompýuteri toplumy"
+                bidSuccess: "Bäsleşik üstünlikli kabul edildi!"
             }
         };
 
-        // Переключение языка
         function toggleLanguage() {
-            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
             currentLang = currentLang === 'ru' ? 'tm' : 'ru';
             document.getElementById('langToggleBtn').innerText = currentLang === 'ru' ? 'Türkmençe' : 'Русский';
-            
-            document.getElementById('t-title').innerText = texts[currentLang].title;
-            document.getElementById('t-subtitle').innerText = texts[currentLang].subtitle;
-            document.getElementById('nav-lots').innerText = texts[currentLang].navLots;
-            document.getElementById('nav-archive').innerText = texts[currentLang].navArchive;
-            document.getElementById('nav-add').innerText = texts[currentLang].navAdd;
-            document.getElementById('nav-rules').innerText = texts[currentLang].navRules;
+            document.getElementById('subtitle-app').innerText = translations[currentLang].subtitle;
+            document.getElementById('nav-lots').innerText = translations[currentLang].navLots;
+            document.getElementById('nav-archive').innerText = translations[currentLang].navArchive;
+            document.getElementById('nav-add').innerText = translations[currentLang].navAdd;
+            document.getElementById('nav-rules').innerText = translations[currentLang].navRules;
 
-            document.getElementById('l1-name').innerText = texts[currentLang].l1;
-            document.getElementById('l2-name').innerText = texts[currentLang].l2;
-            document.getElementById('l3-name').innerText = texts[currentLang].l3;
-            document.getElementById('l4-name').innerText = texts[currentLang].l4;
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
         }
 
-        // Клик по кнопке ставки (молоточку)
         function makeBid(lotId, amount) {
             if (tg.HapticFeedback) {
                 tg.HapticFeedback.impactOccurred('medium');
             }
-
-            // Отправляем данные боту (если открыто в Telegram)
-            let data = JSON.stringify({ action: "bid", lot: lotId, amount: amount });
-            if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) {
-                tg.sendData(data);
-            } else {
-                // Если тест в браузере — показываем красивое окно
-                alert((currentLang === 'ru' ? 'Ставка принята: +' : 'Baha kabul edildi: +') + amount + ' m (Лот #' + lotId + ')');
-            }
+            alert(`${translations[currentLang].bidSuccess} (Лот #${lotId} : +${amount}m)`);
         }
 
-        // Модальные окна
-        function openModal(type) {
+        function openAddLot() {
             if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            let t = texts[currentLang];
-            document.getElementById('modalTitle').innerText = type === 'archive' ? t.archiveTitle : t.rulesTitle;
-            document.getElementById('modalText').innerText = type === 'archive' ? t.archiveText : t.rulesText;
-            document.getElementById('infoModal').style.display = 'flex';
+            alert(currentLang === 'ru' ? "Открытие формы добавления лота..." : "Lot goşmak sahypasy açylýar...");
         }
 
-        function openAddModal() {
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            let t = texts[currentLang];
-            document.getElementById('modalTitle').innerText = t.addTitle;
-            document.getElementById('modalText').innerText = t.addText;
-            document.getElementById('infoModal').style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('infoModal').style.display = 'none';
-        }
-
-        function switchTab(tab) {
+        function switchTab(element) {
             if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
         }
     </script>
 </body>
-</html>            
+</html>
