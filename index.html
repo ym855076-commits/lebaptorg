@@ -19,7 +19,9 @@
             color: var(--text); 
             margin: 0; 
             padding: 0; 
-            padding-bottom: 80px; 
+            padding-bottom: 90px; 
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
         header { 
             display: flex; 
@@ -122,7 +124,7 @@
             <span class="section-count">2 шт.</span>
         </div>
 
-        <!-- Карточка 1 -->
+        <!-- Лот 1: Ковёр -->
         <div class="lot-card">
             <div class="lot-img-wrap">
                 <div class="lot-badge">#003</div>
@@ -143,11 +145,75 @@
             </div>
         </div>
 
+        <!-- Лот 2: Велосипед -->
+        <div class="lot-card">
+            <div class="lot-img-wrap">
+                <div class="lot-badge">#001</div>
+                <div class="lot-img">Фото</div>
+            </div>
+            <div class="lot-info">
+                <div>
+                    <h3 class="lot-title" id="item2Title">Велосипед горный Stels</h3>
+                    <div class="lot-price-block">
+                        <span class="lot-price">340 m</span>
+                        <span class="lot-price-sub" id="item2Sub">текущая ставка</span>
+                    </div>
+                </div>
+                <div class="lot-footer">
+                    <span class="lot-time">⏳ 40м 46с</span>
+                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
+                </div>
+            </div>
+        </div>
+
         <!-- Все лоты -->
         <div class="section-header">
             <span class="section-title" id="allTitle">Все лоты</span>
             <span class="section-count">4 шт.</span>
         </div>
+
+        <!-- Лот 3: Швейная машина -->
+        <div class="lot-card">
+            <div class="lot-img-wrap">
+                <div class="lot-badge">#002</div>
+                <div class="lot-img">Фото</div>
+            </div>
+            <div class="lot-info">
+                <div>
+                    <h3 class="lot-title" id="item3Title">Швейная машина Brother</h3>
+                    <div class="lot-price-block">
+                        <span class="lot-price">180 m</span>
+                        <span class="lot-price-sub" id="item3Sub">текущая ставка</span>
+                    </div>
+                </div>
+                <div class="lot-footer">
+                    <span class="lot-time">⏳ 3ч 12м</span>
+                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Лот 4: Компьютер -->
+        <div class="lot-card">
+            <div class="lot-img-wrap">
+                <div class="lot-badge">#004</div>
+                <div class="lot-img">Фото</div>
+            </div>
+            <div class="lot-info">
+                <div>
+                    <h3 class="lot-title" id="item4Title">Игровой ПК комплект</h3>
+                    <div class="lot-price-block">
+                        <span class="lot-price">2400 m</span>
+                        <span class="lot-price-sub" id="item4Sub">текущая ставка</span>
+                    </div>
+                </div>
+                <div class="lot-footer">
+                    <span class="lot-time">⏳ 5ч 40м</span>
+                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+10 m</a>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- Нижнее меню -->
@@ -183,6 +249,9 @@
                 hot: "Горячие лоты",
                 all: "Все лоты",
                 item1: "Ковёр туркменский ручной работы",
+                item2: "Велосипед горный Stels",
+                item3: "Швейная машина Brother",
+                item4: "Игровой ПК комплект",
                 subBid: "текущая ставка",
                 nav1: "Лоты",
                 nav2: "Мои лоты",
@@ -199,6 +268,9 @@
                 hot: "Gyzgyn lotlar",
                 all: "Ähli lotlar",
                 item1: "Türkmen el halysy",
+                item2: "Stels dag welosipedi",
+                item3: "Brother tikin maşyny",
+                item4: "Oýun kompýuter toplumy",
                 subBid: "häzirki baha",
                 nav1: "Lotlar",
                 nav2: "Meniň lotlarym",
@@ -221,7 +293,13 @@
             document.getElementById('hotTitle').innerText = t.hot;
             document.getElementById('allTitle').innerText = t.all;
             document.getElementById('item1Title').innerText = t.item1;
+            document.getElementById('item2Title').innerText = t.item2;
+            document.getElementById('item3Title').innerText = t.item3;
+            document.getElementById('item4Title').innerText = t.item4;
             document.getElementById('item1Sub').innerText = t.subBid;
+            document.getElementById('item2Sub').innerText = t.subBid;
+            document.getElementById('item3Sub').innerText = t.subBid;
+            document.getElementById('item4Sub').innerText = t.subBid;
             document.getElementById('navLots').innerText = t.nav1;
             document.getElementById('navMy').innerText = t.nav2;
             document.getElementById('navAdd').innerText = t.nav3;
