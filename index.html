@@ -50,7 +50,6 @@
         .lang-btn { background: var(--border); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
         .add-btn-top { background: var(--accent); color: white; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; font-weight: bold; }
 
-        /* Экраны приложения */
         .screen { 
             flex: 1;
             overflow-y: auto; 
@@ -61,17 +60,13 @@
             margin: 0 auto; 
             display: none; 
         }
-        .screen.active {
-            display: block; 
-        }
+        .screen.active { display: block; }
         
-        /* Статистика */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
         .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
         .stat-num { font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 2px; }
         .stat-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; }
 
-        /* Категории (фильтры) */
         .categories-scroll {
             display: flex;
             gap: 8px;
@@ -90,7 +85,6 @@
             font-size: 12px;
             white-space: nowrap;
             cursor: pointer;
-            transition: 0.2s;
         }
         .cat-chip.active {
             background: var(--accent);
@@ -107,16 +101,14 @@
 
         .section-count { font-size: 12px; color: var(--text-secondary); }
 
-        /* Карточки лотов */
         .lot-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; position: relative; }
         .lot-img-wrap { position: relative; width: 85px; height: 85px; flex-shrink: 0; }
-        .lot-img { width: 100%; height: 100%; background: #222; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; font-size: 10px; }
-        .lot-badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); font-size: 10px; padding: 2px 5px; border-radius: 4px; color: #fff; }
+        .lot-img { width: 100%; height: 100%; background: #222; border-radius: 8px; object-fit: cover; display: block; }
+        .lot-badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); font-size: 10px; padding: 2px 5px; border-radius: 4px; color: #fff; z-index: 2; }
         
         .lot-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .lot-title { font-weight: bold; font-size: 13px; margin: 0 0 2px 0; line-height: 1.2; }
-        
-        .lot-stats-info { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; }
+        .lot-stats { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
         
         .lot-price-block { display: flex; align-items: baseline; gap: 5px; }
         .lot-price { color: var(--accent); font-weight: bold; font-size: 15px; }
@@ -124,15 +116,13 @@
         
         .lot-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
         .lot-time { font-size: 11px; color: #ff9900; display: flex; align-items: center; gap: 4px; }
-        .bid-btn { background: var(--accent); color: white; border: none; padding: 5px 10px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; }
+        .bid-btn { background: var(--accent); color: white; border: none; padding: 5px 10px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
 
-        /* Карточки архива (завершенные) */
         .archive-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; opacity: 0.85; }
         .archive-info h4 { margin: 0 0 4px 0; font-size: 13px; }
         .archive-price { color: #00ff66; font-weight: bold; font-size: 13px; }
         .archive-status { font-size: 10px; background: rgba(0,255,102,0.1); color: #00ff66; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
 
-        /* Правила */
         .rules-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
         .rules-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: var(--text); }
         .rule-item { display: flex; gap: 12px; margin-bottom: 15px; font-size: 13px; line-height: 1.4; color: #ccc; }
@@ -147,7 +137,6 @@
 
         .empty-screen { text-align: center; color: var(--text-secondary); padding: 50px 20px; font-size: 14px; }
 
-        /* Нижняя навигация */
         .nav-bar { flex-shrink: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; }
         .nav-item { text-align: center; color: var(--text-secondary); text-decoration: none; font-size: 11px; cursor: pointer; }
         .nav-item.active { color: var(--accent); }
@@ -171,7 +160,7 @@
             </div>
         </header>
 
-        <!-- ЭКРАН 1: ЛОТЫ (Главная) -->
+        <!-- ЭКРАН 1: ЛОТЫ -->
         <div id="screen-lots" class="screen active">
             <div class="stats-grid">
                 <div class="stat-card">
@@ -188,7 +177,7 @@
                 </div>
             </div>
 
-            <!-- Категории-фильтры -->
+            <!-- Категории -->
             <div class="categories-scroll">
                 <div class="cat-chip active" id="catAll" onclick="filterCat('all', this)">Все</div>
                 <div class="cat-chip" id="catTech" onclick="filterCat('tech', this)">Техника и ПК</div>
@@ -201,16 +190,16 @@
                 <span class="section-count">2 шт.</span>
             </div>
 
-            <!-- Лот 1: Ковёр -->
+            <!-- Лот 1 (Сюда можно вставить ссылку на фото от клиента вместо интернет-ссылки) -->
             <div class="lot-card" data-category="home">
                 <div class="lot-img-wrap">
                     <div class="lot-badge">#003</div>
-                    <div class="lot-img">Фото</div>
+                    <img src="https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=300&q=80" alt="Ковёр" class="lot-img">
                 </div>
                 <div class="lot-info">
                     <div>
                         <h3 class="lot-title" id="item1Title">Ковёр туркменский ручной работы</h3>
-                        <div class="lot-stats-info">👁 48 просмотров · 6 ставок</div>
+                        <div class="lot-stats">👁️ 48 просмотров · 6 ставок</div>
                         <div class="lot-price-block">
                             <span class="lot-price">520 m</span>
                             <span class="lot-price-sub" id="item1Sub">текущая ставка</span>
@@ -223,16 +212,16 @@
                 </div>
             </div>
 
-            <!-- Лот 2: Велосипед -->
+            <!-- Лот 2 -->
             <div class="lot-card" data-category="transport">
                 <div class="lot-img-wrap">
                     <div class="lot-badge">#001</div>
-                    <div class="lot-img">Фото</div>
+                    <img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=300&q=80" alt="Велосипед" class="lot-img">
                 </div>
                 <div class="lot-info">
                     <div>
                         <h3 class="lot-title" id="item2Title">Велосипед горный Stels</h3>
-                        <div class="lot-stats-info">👁 35 просмотров · 4 ставки</div>
+                        <div class="lot-stats">👁️ 35 просмотров · 4 ставки</div>
                         <div class="lot-price-block">
                             <span class="lot-price">340 m</span>
                             <span class="lot-price-sub" id="item2Sub">текущая ставка</span>
@@ -250,16 +239,16 @@
                 <span class="section-count">4 шт.</span>
             </div>
 
-            <!-- Лот 3: Швейная машина -->
+            <!-- Лот 3 -->
             <div class="lot-card" data-category="home">
                 <div class="lot-img-wrap">
                     <div class="lot-badge">#002</div>
-                    <div class="lot-img">Фото</div>
+                    <img src="https://images.unsplash.com/photo-1615874959474-d6099696fc5d?auto=format&fit=crop&w=300&q=80" alt="Швейная машина" class="lot-img">
                 </div>
                 <div class="lot-info">
                     <div>
                         <h3 class="lot-title" id="item3Title">Швейная машина Brother</h3>
-                        <div class="lot-stats-info">👁 19 просмотров · 2 ставки</div>
+                        <div class="lot-stats">👁️ 19 просмотров · 2 ставки</div>
                         <div class="lot-price-block">
                             <span class="lot-price">180 m</span>
                             <span class="lot-price-sub" id="item3Sub">текущая ставка</span>
@@ -272,16 +261,16 @@
                 </div>
             </div>
 
-            <!-- Лот 4: Компьютер -->
+            <!-- Лот 4 -->
             <div class="lot-card" data-category="tech">
                 <div class="lot-img-wrap">
                     <div class="lot-badge">#004</div>
-                    <div class="lot-img">Фото</div>
+                    <img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=300&q=80" alt="ПК комплект" class="lot-img">
                 </div>
                 <div class="lot-info">
                     <div>
                         <h3 class="lot-title" id="item4Title">Игровой ПК комплект</h3>
-                        <div class="lot-stats-info">👁 82 просмотра · 10 ставок</div>
+                        <div class="lot-stats">👁️ 62 просмотра · 8 ставок</div>
                         <div class="lot-price-block">
                             <span class="lot-price">2400 m</span>
                             <span class="lot-price-sub" id="item4Sub">текущая ставка</span>
@@ -295,7 +284,7 @@
             </div>
         </div>
 
-        <!-- ЭКРАН 2: АРХИВ / МОИ ЛОТЫ -->
+        <!-- ЭКРАН 2: АРХИВ -->
         <div id="screen-my" class="screen">
             <div class="section-header" style="margin-top: 0;">
                 <span class="section-title" id="archiveHeader">Архив торгов (Недавно продано)</span>
@@ -314,7 +303,7 @@
 
             <div class="archive-card">
                 <div class="archive-info">
-                    <h4 id="arch2Title">Электросамолет / Самокат дет.</h4>
+                    <h4 id="arch2Title">Электросамокат / Самокат дет.</h4>
                     <span class="archive-status" id="archStatus2">Успешно продан</span>
                 </div>
                 <div style="text-align: right;">
@@ -416,7 +405,7 @@
                 subBid: "текущая ставка",
                 archiveHeader: "Архив торгов (Недавно продано)",
                 arch1: "Смартфон Samsung Galaxy A32",
-                arch2: "Электросамолет / Самокат дет.",
+                arch2: "Электросамокат дет.",
                 archStatus: "Успешно продан",
                 addTitleBot: "Переход в Telegram-бот",
                 addSubBot: "Для создания лота и загрузки фотографий перейдите в наш официальный бот.",
@@ -453,7 +442,7 @@
                 item4: "Oýun kompýuter toplumy",
                 subBid: "häzirki baha",
                 archiveHeader: "Auksion arhivi (Satylanlar)",
-                arch1: "Samsung Galaxy A32 smatfony",
+                arch1: "Samsung Galaxy A32 smartfony",
                 arch2: "Çagalar üçin samokat",
                 archStatus: "Üstünlikli satyldy",
                 addTitleBot: "Telegram-bota geçmek",
