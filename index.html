@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>ЛебапТорг — аукцион</title>
+<title id="pageTitle">ЛебапТорг — аукцион</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#120a08">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,6 @@
   a{color:inherit; text-decoration:none;}
   button{font-family:inherit; cursor:pointer; border:none;}
 
-  /* signature texture: faint hazard stripe divider, echoes auction-house barrier tape */
   .hazard{
     height:6px;
     background:repeating-linear-gradient(135deg, var(--accent) 0 10px, transparent 10px 20px);
@@ -49,6 +48,12 @@
   }
   .brand h1{font-size:22px; letter-spacing:0.5px;}
   .brand h1 .sub{display:block; font-family:'Manrope'; text-transform:none; font-size:10.5px; letter-spacing:1.5px; color:var(--muted2); font-weight:700; margin-top:-2px;}
+  
+  .brand-actions {display:flex; gap:8px; align-items:center;}
+  .lang-btn{
+    height:40px; padding:0 12px; border-radius:12px; background:var(--surface2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--text);
+  }
   .brand .add-btn{
     width:40px; height:40px; border-radius:12px; background:var(--surface2); border:1px solid var(--line);
     display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--accent2);
@@ -150,7 +155,6 @@
   nav.bottom button .ic{font-size:19px;}
   nav.bottom button.active{color:var(--accent2);}
 
-  /* new lot sheet */
   .overlay{position:fixed; inset:0; background:rgba(10,6,4,0.9); z-index:100; display:none; align-items:flex-end; justify-content:center;}
   .overlay.show{display:flex;}
   .sheet{
@@ -193,45 +197,48 @@
   <div class="brand">
     <div class="mark">
       <div class="hammer">🔨</div>
-      <h1>ЛебапТорг<span class="sub">Живой аукцион</span></h1>
+      <h1>ЛебапТорг<span class="sub" id="subTitle">Живой аукцион</span></h1>
     </div>
-    <button class="add-btn" onclick="openNewLot()">+</button>
+    <div class="brand-actions">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">Türkmençe</button>
+      <button class="add-btn" onclick="openNewLot()">+</button>
+    </div>
   </div>
   <div class="stat-strip" id="statStrip"></div>
 </header>
 
 <main>
   <div class="sec-head">
-    <h2>🔥 Горячие лоты</h2>
+    <h2 id="hotHeader">🔥 Горячие лоты</h2>
     <span class="tag" id="hotCount"></span>
   </div>
   <div class="lot-list" id="hotList"></div>
 
   <div class="sec-head">
-    <h2>Все лоты</h2>
+    <h2 id="allHeader">Все лоты</h2>
     <span class="tag" id="allCount"></span>
   </div>
   <div class="lot-list" id="allList"></div>
   <div id="emptyState" class="empty" style="display:none;">
-    <div class="display">Пока пусто</div>
-    <div>Стань первым — добавь лот</div>
+    <div class="display" id="emptyTitle">Пока пусто</div>
+    <div id="emptyDesc">Стань первым — добавь лот</div>
   </div>
 
   <div class="hazard" style="margin:24px 0;"></div>
 
   <div class="how">
-    <h3>Как это работает</h3>
+    <h3 id="howHeader">Как это работает</h3>
     <ol>
-      <li><span class="step-n">1</span><span>Присылаешь фото и стартовую цену — <b>оплата размещения 7 манат</b> на номер организатора</span></li>
-      <li><span class="step-n">2</span><span>Лот появляется в списке с таймером — <b>24 часа</b> на ставки</span></li>
-      <li><span class="step-n">3</span><span>Все делают ставки кнопками — видно всю историю торгов</span></li>
-      <li><span class="step-n">4</span><span>Время вышло — <b>победитель</b> получает контакт продавца напрямую</span></li>
+      <li><span class="step-n">1</span><span id="step1">Присылаешь фото и стартовую цену — <b>оплата размещения 7 манат</b> на номер организатора</span></li>
+      <li><span class="step-n">2</span><span id="step2">Лот появляется в списке с таймером — <b>24 часа</b> на ставки</span></li>
+      <li><span class="step-n">3</span><span id="step3">Все делают ставки кнопками — видно всю историю торгов</span></li>
+      <li><span class="step-n">4</span><span id="step4">Время вышло — <b>победитель</b> получает контакт продавца напрямую</span></li>
     </ol>
   </div>
 
   <div class="promo">
-    <div class="display">Разместить лот</div>
-    <p>Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.</p>
+    <div class="display" id="promoTitle">Разместить лот</div>
+    <p id="promoDesc">Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.</p>
     <div class="row">
       <a class="call" href="tel:+99363778188">📞 +993 63 77 81 88</a>
       <a class="tg" href="https://t.me/Yusupmur" target="_blank">✈️ Telegram</a>
@@ -240,41 +247,156 @@
 </main>
 
 <nav class="bottom" id="bottomNav">
-  <button class="active" data-page="home"><span class="ic">🔨</span>Лоты</button>
-  <button data-page="mine"><span class="ic">📦</span>Мои лоты</button>
-  <button data-page="add"><span class="ic">➕</span>Добавить</button>
-  <button data-page="rules"><span class="ic">📋</span>Правила</button>
+  <button class="active" data-page="home"><span class="ic">🔨</span><span id="navLots">Лоты</span></button>
+  <button data-page="mine"><span class="ic">📦</span><span id="navMine">Мои лоты</span></button>
+  <button data-page="add"><span class="ic">➕</span><span id="navAdd">Добавить</span></button>
+  <button data-page="rules"><span class="ic">📋</span><span id="navRules">Правила</span></button>
 </nav>
 
 <div class="overlay" id="overlay">
   <div class="sheet">
     <div class="close" onclick="closeSheet()">✕</div>
-    <h2>Новый лот</h2>
+    <h2 id="sheetTitle">Новый лот</h2>
     <div class="field">
-      <label>Название товара</label>
+      <label id="lblItemName">Название товара</label>
       <input type="text" id="fName" placeholder="Например: iPhone 12, 64GB">
     </div>
     <div class="field">
-      <label>Стартовая цена, манат</label>
+      <label id="lblStartPrice">Стартовая цена, манат</label>
       <input type="number" id="fPrice" placeholder="100">
     </div>
     <div class="field">
-      <label>Короткое описание</label>
+      <label id="lblDesc">Короткое описание</label>
       <textarea id="fDesc" placeholder="Состояние, комплектация, причина продажи..."></textarea>
     </div>
     <div class="field">
-      <label>Твой номер для связи</label>
+      <label id="lblPhone">Твой номер для связи</label>
       <input type="text" id="fPhone" placeholder="+993 6X XXX XXX">
     </div>
-    <button class="submit-btn" onclick="submitLot()">Отправить организатору</button>
-    <div class="fee-note">Размещение — 7 манат. Лот выходит в эфир после оплаты на +993 63 77 81 88</div>
+    <button class="submit-btn" id="btnSubmit" onclick="submitLot()">Отправить организатору</button>
+    <div class="fee-note" id="feeNote">Размещение — 7 манат. Лот выходит в эфир после оплаты на +993 63 77 81 88</div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-// Демо-лоты — когда подключим Telegram-бота, данные будут приходить оттуда через API
+let currentLang = localStorage.getItem('lebap_lang') || 'ru';
+
+const dict = {
+  ru: {
+    pageTitle: "ЛебапТорг — аукцион",
+    subTitle: "Живой аукцион",
+    langBtn: "Türkmençe",
+    hotHeader: "🔥 Горячие лоты",
+    allHeader: "Все лоты",
+    emptyTitle: "Пока пусто",
+    emptyDesc: "Стань первым — добавь лот",
+    howHeader: "Как это работает",
+    step1: "Присылаешь фото и стартовую цену — <b>оплата размещения 7 манат</b> на номер организатора",
+    step2: "Лот появляется в списке с таймером — <b>24 часа</b> на ставки",
+    step3: "Все делают ставки кнопками — видно всю историю торгов",
+    step4: "Время вышло — <b>победитель</b> получает контакт продавца напрямую",
+    promoTitle: "Разместить лот",
+    promoDesc: "Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.",
+    navLots: "Лоты",
+    navMine: "Мои лоты",
+    navAdd: "Добавить",
+    navRules: "Правила",
+    sheetTitle: "Новый лот",
+    lblItemName: "Название товара",
+    lblStartPrice: "Стартовая цена, манат",
+    lblDesc: "Короткое описание",
+    lblPhone: "Твой номер для связи",
+    btnSubmit: "Отправить организатору",
+    feeNote: "Размещение — 7 манат. Лот выходит в эфир после оплаты на +993 63 77 81 88",
+    priceLabel: "текущая ставка",
+    bidsText: "ставок",
+    ended: "Завершён",
+    toastBid: "🔨 Ставка принята — ",
+    toastFill: "Заполни название, цену и номер",
+    toastOpening: "Открываю Telegram для отправки лота...",
+    mineSoon: "Раздел «Мои лоты» появится после подключения бота",
+    stat1: "Лотов сейчас",
+    stat2: "Ставок сегодня",
+    stat3: "Заканчиваются"
+  },
+  tm: {
+    pageTitle: "LebapTorg — Auksion",
+    subTitle: "Janly auksion",
+    langBtn: "Русский",
+    hotHeader: "🔥 Gyzgyn lotlar",
+    allHeader: "Ähli lotlar",
+    emptyTitle: "Henber boş",
+    emptyDesc: "Ilkinji bol — lot goş",
+    howHeader: "Ol neneňşi işleýär?",
+    step1: "Surat we başlangyç bahany iberýärsiň — gurnaýjynyň nomerine <b>7 manat töleg</b>",
+    step2: "Lot sagatlyk bilen sanawda peýda bolýar — bäsleşik üçin <b>24 sagat</b>",
+    step3: "Hemmeler düwmeler arkaly bäsleşýär — bäsleşigiň taryhy görünýär",
+    step4: "Wagt gutardy — <b>ýeňiji</b> satyjynyň telefon belgisini göni alýar",
+    promoTitle: "Lot goýmak",
+    promoDesc: "Zat satýarsyňyzmy? Haryt köpçülikleýinmi? Öz mini-auksionyňyzy guraň — gyzykly satmak has çalt bolýar.",
+    navLots: "Lotlar",
+    navMine: "Meniň lotlarym",
+    navAdd: "Goşmak",
+    navRules: "Düzgünler",
+    sheetTitle: "Täze lot",
+    lblItemName: "Haryadyň ady",
+    lblStartPrice: "Başlangyç baha, manat",
+    lblDesc: "Gysgaça beýany",
+    lblPhone: "Habarlaşmak üçin nomeriňiz",
+    btnSubmit: "Gurnaýja ibermek",
+    feeNote: "Ýerleşdirmek — 7 manat. +993 63 77 81 88 belgesine töleg edilenden soň çykmaly.",
+    priceLabel: "häzirki baha",
+    bidsText: "bäsleşik",
+    ended: "Tamamlandy",
+    toastBid: "🔨 Bäsleşik kabul edildi — ",
+    toastFill: "Adyny, bahasyny we nomeri ýazyň",
+    toastOpening: "Lot ibermek üçin Telegram açylýar...",
+    mineSoon: "«Meniň lotlarym» bölümi bot birikdirilenden soň bolar",
+    stat1: "Häzirki lotlar",
+    stat2: "Şu günki bäsleşikler",
+    stat3: "Gutarnykly"
+  }
+};
+
+function applyLang() {
+  const t = dict[currentLang];
+  document.getElementById("pageTitle").textContent = t.pageTitle;
+  document.getElementById("subTitle").textContent = t.subTitle;
+  document.getElementById("langBtn").textContent = t.langBtn;
+  document.getElementById("hotHeader").textContent = t.hotHeader;
+  document.getElementById("allHeader").textContent = t.allHeader;
+  document.getElementById("emptyTitle").textContent = t.emptyTitle;
+  document.getElementById("emptyDesc").textContent = t.emptyDesc;
+  document.getElementById("howHeader").textContent = t.howHeader;
+  document.getElementById("step1").innerHTML = t.step1;
+  document.getElementById("step2").innerHTML = t.step2;
+  document.getElementById("step3").innerHTML = t.step3;
+  document.getElementById("step4").innerHTML = t.step4;
+  document.getElementById("promoTitle").textContent = t.promoTitle;
+  document.getElementById("promoDesc").textContent = t.promoDesc;
+  document.getElementById("navLots").textContent = t.navLots;
+  document.getElementById("navMine").textContent = t.navMine;
+  document.getElementById("navAdd").textContent = t.navAdd;
+  document.getElementById("navRules").textContent = t.navRules;
+  document.getElementById("sheetTitle").textContent = t.sheetTitle;
+  document.getElementById("lblItemName").textContent = t.lblItemName;
+  document.getElementById("lblStartPrice").textContent = t.lblStartPrice;
+  document.getElementById("lblDesc").textContent = t.lblDesc;
+  document.getElementById("lblPhone").textContent = t.lblPhone;
+  document.getElementById("btnSubmit").textContent = t.btnSubmit;
+  document.getElementById("feeNote").textContent = t.feeNote;
+  renderLots();
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'ru' ? 'tm' : 'ru';
+  localStorage.setItem('lebap_lang', currentLang);
+  applyLang();
+}
+
+// Демо-лоты — в дальнейшем сюда будут подгружаться данные из вашего бота через API
 let lots = [
   { id:1, title:"Велосипед горный Stels", price:340, bids:6, img:"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=80", ends: Date.now()+1000*60*47, phone:"+99363778188" },
   { id:2, title:"Швейная машина Brother", price:180, bids:3, img:"https://images.unsplash.com/photo-1591075695119-91b1ae453e02?w=400&q=80", ends: Date.now()+1000*60*60*3, phone:"+99363778188" },
@@ -283,7 +405,8 @@ let lots = [
 ];
 
 function fmtTime(ms){
-  if(ms <= 0) return "Завершён";
+  const t = dict[currentLang];
+  if(ms <= 0) return t.ended;
   const h = Math.floor(ms/3600000);
   const m = Math.floor((ms%3600000)/60000);
   const s = Math.floor((ms%60000)/1000);
@@ -292,17 +415,19 @@ function fmtTime(ms){
 }
 
 function renderStats(){
+  const t = dict[currentLang];
   const totalLots = lots.length;
   const totalBids = lots.reduce((a,l)=>a+l.bids,0);
   const hot = lots.filter(l => l.ends - Date.now() < 1000*60*60).length;
   document.getElementById("statStrip").innerHTML = `
-    <div class="stat-chip"><div class="n">${totalLots}</div><div class="l">Лотов сейчас</div></div>
-    <div class="stat-chip"><div class="n">${totalBids}</div><div class="l">Ставок сегодня</div></div>
-    <div class="stat-chip"><div class="n">${hot}</div><div class="l">Заканчиваются</div></div>
+    <div class="stat-chip"><div class="n">${totalLots}</div><div class="l">${t.stat1}</div></div>
+    <div class="stat-chip"><div class="n">${totalBids}</div><div class="l">${t.stat2}</div></div>
+    <div class="stat-chip"><div class="n">${hot}</div><div class="l">${t.stat3}</div></div>
   `;
 }
 
 function lotCard(l){
+  const t = dict[currentLang];
   const remain = l.ends - Date.now();
   const isHot = remain < 1000*60*60 && remain > 0;
   return `
@@ -310,13 +435,13 @@ function lotCard(l){
       <div class="thumb" style="background-image:url('${l.img}')"><div class="num">#${String(l.id).padStart(3,'0')}</div></div>
       <div class="body">
         <div class="title">${l.title}</div>
-        <div class="price-row"><span class="price">${l.price} m</span><span class="price-label">текущая ставка</span></div>
+        <div class="price-row"><span class="price">${l.price} m</span><span class="price-label">${t.priceLabel}</span></div>
         <div class="bottom-row">
           <div class="timer"><span class="ring"></span>${fmtTime(remain)}</div>
           <button class="bid-btn" onclick="placeBid(${l.id})">🔨 +5m</button>
         </div>
       </div>
-      <div class="bid-count">${l.bids} ставок</div>
+      <div class="bid-count">${l.bids} ${t.bidsText}</div>
     </div>
   `;
 }
@@ -339,20 +464,21 @@ function renderLots(){
 }
 
 function placeBid(id){
+  const t = dict[currentLang];
   const lot = lots.find(l => l.id === id);
   if(!lot) return;
   lot.price += 5;
   lot.bids += 1;
   renderLots();
-  showToast(`🔨 Ставка принята — ${lot.price} m`);
+  showToast(`${t.toastBid}${lot.price} m`);
 }
 
 function showToast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+  window._toastTimer = setTimeout(()=> toast.classList.remove("show"), 2200);
 }
 
 function openNewLot(){ document.getElementById("overlay").classList.add("show"); }
@@ -360,17 +486,18 @@ function closeSheet(){ document.getElementById("overlay").classList.remove("show
 document.getElementById("overlay").onclick = (e)=>{ if(e.target.id==="overlay") closeSheet(); };
 
 function submitLot(){
+  const t = dict[currentLang];
   const name = document.getElementById("fName").value.trim();
   const price = document.getElementById("fPrice").value.trim();
   const phone = document.getElementById("fPhone").value.trim();
   if(!name || !price || !phone){
-    showToast("Заполни название, цену и номер");
+    showToast(t.toastFill);
     return;
   }
-  const text = `Новый лот на ЛебапТорг:%0A${name}%0AСтарт: ${price} манат%0AОписание: ${document.getElementById("fDesc").value.trim()}%0AТелефон: ${phone}`;
+  const text = `Yeni lot:%0A${name}%0ABaha: ${price} manat%0ATelefon: ${phone}`;
   window.open(`https://t.me/Yusupmur?text=${text}`, "_blank");
   closeSheet();
-  showToast("Открываю Telegram для отправки лота...");
+  showToast(t.toastOpening);
 }
 
 document.getElementById("bottomNav").querySelectorAll("button").forEach(btn=>{
@@ -379,20 +506,13 @@ document.getElementById("bottomNav").querySelectorAll("button").forEach(btn=>{
     btn.classList.add("active");
     const page = btn.dataset.page;
     if(page === "add"){ openNewLot(); btn.classList.remove("active"); document.querySelector('[data-page="home"]').classList.add("active"); return; }
-    if(page === "mine"){ showToast("Раздел «Мои лоты» появится после подключения бота"); }
+    if(page === "mine"){ showToast(dict[currentLang].mineSoon); }
     if(page === "rules"){ document.querySelector('.how').scrollIntoView({behavior:"smooth"}); }
   };
 });
 
 setInterval(renderLots, 1000);
-renderLots();
-
-// Регистрация service worker для установки как приложение
-if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
+applyLang();
 </script>
 </body>
-</html>
+</html>  
