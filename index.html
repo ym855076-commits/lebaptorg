@@ -4,591 +4,241 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ЛебапТорг - Живой аукцион</title>
+    <!-- Подключаем официальный скрипт Telegram Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        :root { 
-            --bg: #121212; 
-            --card: #1a1a1a; 
+        :root {
+            --bg: #121212;
+            --card: #1a1a1a;
             --border: #2a2a2a;
-            --accent: #ff6600; 
-            --text: #ffffff; 
-            --text-secondary: #888888; 
+            --accent: #ff6600;
+            --text: #ffffff;
+            --text-secondary: #888888;
         }
-        * { box-sizing: border-box; }
-        html, body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-            background: var(--bg); 
-            color: var(--text); 
-            margin: 0; 
-            padding: 0; 
-            width: 100%;
-            height: 100%;
-            overflow: hidden; 
-        }
-
-        .app-layout {
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; }
+        
+        /* Шапка */
+        .header {
             display: flex;
-            flex-direction: column;
-            width: 100%;
-            height: 100%;
-        }
-
-        header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            padding: 12px 15px; 
-            background: rgba(26, 26, 26, 0.95);
-            border-bottom: 1px solid var(--border); 
-            flex-shrink: 0;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
         .logo-area { display: flex; align-items: center; gap: 10px; }
         .logo-icon { background: var(--accent); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-        .logo-text h1 { font-size: 16px; margin: 0; font-weight: bold; }
-        .logo-text p { font-size: 10px; margin: 0; color: var(--text-secondary); }
+        .logo-title h1 { font-size: 16px; font-weight: bold; }
+        .logo-title p { font-size: 12px; color: var(--text-secondary); }
         
-        .header-right { display: flex; align-items: center; gap: 10px; }
-        .lang-btn { background: var(--border); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .add-btn-top { background: var(--accent); color: white; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; font-weight: bold; }
+        .lang-btn { background: #2a2a2a; color: var(--text); border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 6px; cursor: pointer; }
+        .add-btn { background: var(--accent); color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-        .screen { 
-            flex: 1;
-            overflow-y: auto; 
-            -webkit-overflow-scrolling: touch;
-            padding: 15px; 
-            max-width: 600px; 
-            width: 100%;
-            margin: 0 auto; 
-            display: none; 
-        }
-        .screen.active { display: block; }
-        
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
-        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-        .stat-num { font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 2px; }
-        .stat-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; }
-
-        .categories-scroll {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 5px;
-            margin-bottom: 15px;
-            scrollbar-width: none;
-        }
-        .categories-scroll::-webkit-scrollbar { display: none; }
-        .cat-chip {
+        /* Список лотов */
+        .container { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .lot-card {
             background: var(--card);
             border: 1px solid var(--border);
-            color: var(--text-secondary);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            white-space: nowrap;
-            cursor: pointer;
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 12px;
         }
-        .cat-chip.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
-            font-weight: bold;
-        }
-
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 10px 0; }
-        .section-title { font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+        .lot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .lot-id { background: #252525; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: var(--accent); font-weight: bold; }
+        .lot-stats { font-size: 12px; color: var(--text-secondary); }
         
-        .live-dot { width: 8px; height: 8px; background: #00ff66; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #00ff66; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        .lot-content { display: flex; gap: 12px; margin-bottom: 10px; }
+        .lot-img { width: 90px; height: 90px; border-radius: 8px; object-fit: cover; background: #2a2a2a; }
+        .lot-info h3 { font-size: 15px; margin-bottom: 4px; }
+        .lot-price { font-size: 18px; font-weight: bold; color: var(--accent); margin-top: 4px; }
+        .lot-timer { font-size: 12px; color: #ffaa00; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 
-        .section-count { font-size: 12px; color: var(--text-secondary); }
-
-        /* Карточка лота в стиле Telegram */
-        .lot-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 15px; }
-        .lot-main-info { display: flex; gap: 12px; position: relative; margin-bottom: 10px; }
-        .lot-img-wrap { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
-        .lot-img { width: 100%; height: 100%; background: #222; border-radius: 8px; object-fit: cover; display: block; }
-        .lot-badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.75); font-size: 10px; padding: 2px 6px; border-radius: 4px; color: #fff; z-index: 2; }
-        
-        .lot-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .lot-title { font-weight: bold; font-size: 13px; margin: 0 0 2px 0; line-height: 1.2; }
-        .lot-stats { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
-        
-        .lot-price-block { display: flex; align-items: baseline; gap: 6px; }
-        .lot-price { color: var(--accent); font-weight: bold; font-size: 16px; }
-        .lot-price-sub { font-size: 11px; color: var(--text-secondary); }
-        
-        .lot-timer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px; }
-        .lot-time { color: #ff9900; display: flex; align-items: center; gap: 4px; font-weight: 500; }
-
-        /* Панель кнопок-молоточков под лотом (как в телеграм-боте) */
-        .bid-buttons-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            border-top: 1px solid var(--border);
-            padding-top: 10px;
-            margin-top: 5px;
-        }
-        .bid-action-btn {
+        /* Кнопки ставок */
+        .bids-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .bid-btn {
             background: #252525;
-            border: 1px solid #333;
-            color: white;
-            padding: 7px 4px;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 0;
             border-radius: 8px;
+            font-size: 13px;
             font-weight: bold;
-            font-size: 11px;
             cursor: pointer;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
+            transition: 0.1s;
             text-align: center;
-            transition: background 0.2s;
         }
-        .bid-action-btn:hover {
-            background: var(--accent);
-            border-color: var(--accent);
+        .bid-btn:active { transform: scale(0.95); background: var(--accent); border-color: var(--accent); }
+        .bid-btn.main-bid { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* Нижнее меню */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
         }
-
-        .archive-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; opacity: 0.85; }
-        .archive-info h4 { margin: 0 0 4px 0; font-size: 13px; }
-        .archive-price { color: #00ff66; font-weight: bold; font-size: 13px; }
-        .archive-status { font-size: 10px; background: rgba(0,255,102,0.1); color: #00ff66; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
-
-        .rules-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-        .rules-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: var(--text); }
-        .rule-item { display: flex; gap: 12px; margin-bottom: 15px; font-size: 13px; line-height: 1.4; color: #ccc; }
-        .rule-num { background: rgba(255,102,0,0.15); color: var(--accent); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0; }
-        .rule-item strong { color: var(--text); }
-
-        .promo-card { background: linear-gradient(145deg, #1f1f1f, #161616); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; }
-        .promo-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.4; }
-        .promo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .action-phone { background: var(--accent); color: white; padding: 12px 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .action-tg { background: #222; border: 1px solid var(--border); color: white; padding: 12px 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-
-        .empty-screen { text-align: center; color: var(--text-secondary); padding: 50px 20px; font-size: 14px; }
-
-        .nav-bar { flex-shrink: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; }
-        .nav-item { text-align: center; color: var(--text-secondary); text-decoration: none; font-size: 11px; cursor: pointer; }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-decoration: none;
+            gap: 2px;
+        }
         .nav-item.active { color: var(--accent); }
-        .nav-item div { font-size: 18px; margin-bottom: 2px; }
+        .nav-item span.icon { font-size: 18px; }
     </style>
 </head>
 <body>
 
-    <div class="app-layout">
-        <header>
-            <div class="logo-area">
-                <div class="logo-icon">🔨</div>
-                <div class="logo-text">
-                    <h1 id="brandTitle">ЛебапТорг</h1>
-                    <p id="brandSub">Живой аукцион</p>
-                </div>
-            </div>
-            <div class="header-right">
-                <button class="lang-btn" onclick="toggleLang()" id="langBtn">Türkmençe</button>
-                <a href="https://t.me/lebaptorg_bot" target="_blank" class="add-btn-top">+</a>
-            </div>
-        </header>
-
-        <!-- ЭКРАН 1: ЛОТЫ -->
-        <div id="screen-lots" class="screen active">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-num">4</div>
-                    <div class="stat-label" id="stat1">лотов сейчас</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-num">22</div>
-                    <div class="stat-label" id="stat2">ставок сегодня</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-num">2</div>
-                    <div class="stat-label" id="stat3">заканчивают</div>
-                </div>
-            </div>
-
-            <!-- Категории -->
-            <div class="categories-scroll">
-                <div class="cat-chip active" id="catAll" onclick="filterCat('all', this)">Все</div>
-                <div class="cat-chip" id="catTech" onclick="filterCat('tech', this)">Техника и ПК</div>
-                <div class="cat-chip" id="catTransport" onclick="filterCat('transport', this)">Транспорт</div>
-                <div class="cat-chip" id="catHome" onclick="filterCat('home', this)">Дом и утварь</div>
-            </div>
-
-            <div class="section-header">
-                <span class="section-title"><span class="live-dot"></span> <span id="hotTitle">Горячие лоты</span></span>
-                <span class="section-count">2 шт.</span>
-            </div>
-
-            <!-- Лот #003: Мышь беспроводная (Ваш товар из Telegram) -->
-            <div class="lot-card" data-category="tech">
-                <div class="lot-main-info">
-                    <div class="lot-img-wrap">
-                        <div class="lot-badge">#003</div>
-                        <img src="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=300&q=80" alt="Мышь беспроводная" class="lot-img">
-                    </div>
-                    <div class="lot-info">
-                        <div>
-                            <h3 class="lot-title" id="item1Title">Мышь беспроводная</h3>
-                            <div class="lot-stats">👁️ 2 просмотра · 7 ставок</div>
-                            <div class="lot-price-block">
-                                <span class="lot-price">135 m</span>
-                                <span class="lot-price-sub" id="item1Sub">текущая ставка</span>
-                            </div>
-                        </div>
-                        <div class="lot-timer-row">
-                            <span class="lot-time">⏳ 23ч 39м</span>
-                            <span style="font-size: 10px; color: var(--text-secondary);">Телефон: +99363778188</span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Кнопки-молоточки точь-в-точь как в Telegram -->
-                <div class="bid-buttons-grid">
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +5 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +10 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +20 манат</a>
-                </div>
-            </div>
-
-            <!-- Лот 2 -->
-            <div class="lot-card" data-category="transport">
-                <div class="lot-main-info">
-                    <div class="lot-img-wrap">
-                        <div class="lot-badge">#001</div>
-                        <img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=300&q=80" alt="Велосипед" class="lot-img">
-                    </div>
-                    <div class="lot-info">
-                        <div>
-                            <h3 class="lot-title" id="item2Title">Велосипед горный Stels</h3>
-                            <div class="lot-stats">👁️ 35 просмотров · 4 ставки</div>
-                            <div class="lot-price-block">
-                                <span class="lot-price">340 m</span>
-                                <span class="lot-price-sub" id="item2Sub">текущая ставка</span>
-                            </div>
-                        </div>
-                        <div class="lot-timer-row">
-                            <span class="lot-time">⏳ 40м 46с</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bid-buttons-grid">
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +5 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +10 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +20 манат</a>
-                </div>
-            </div>
-
-            <div class="section-header">
-                <span class="section-title" id="allTitle">Все лоты</span>
-                <span class="section-count">4 шт.</span>
-            </div>
-
-            <!-- Лот 3 -->
-            <div class="lot-card" data-category="home">
-                <div class="lot-main-info">
-                    <div class="lot-img-wrap">
-                        <div class="lot-badge">#002</div>
-                        <img src="https://images.unsplash.com/photo-1615874959474-d6099696fc5d?auto=format&fit=crop&w=300&q=80" alt="Швейная машина" class="lot-img">
-                    </div>
-                    <div class="lot-info">
-                        <div>
-                            <h3 class="lot-title" id="item3Title">Швейная машина Brother</h3>
-                            <div class="lot-stats">👁️ 19 просмотров · 2 ставки</div>
-                            <div class="lot-price-block">
-                                <span class="lot-price">180 m</span>
-                                <span class="lot-price-sub" id="item3Sub">текущая ставка</span>
-                            </div>
-                        </div>
-                        <div class="lot-timer-row">
-                            <span class="lot-time">⏳ 3ч 12м</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bid-buttons-grid">
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +5 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +10 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +20 манат</a>
-                </div>
-            </div>
-
-            <!-- Лот 4 -->
-            <div class="lot-card" data-category="tech">
-                <div class="lot-main-info">
-                    <div class="lot-img-wrap">
-                        <div class="lot-badge">#004</div>
-                        <img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=300&q=80" alt="ПК комплект" class="lot-img">
-                    </div>
-                    <div class="lot-info">
-                        <div>
-                            <h3 class="lot-title" id="item4Title">Игровой ПК комплект</h3>
-                            <div class="lot-stats">👁️ 62 просмотра · 8 ставок</div>
-                            <div class="lot-price-block">
-                                <span class="lot-price">2400 m</span>
-                                <span class="lot-price-sub" id="item4Sub">текущая ставка</span>
-                            </div>
-                        </div>
-                        <div class="lot-timer-row">
-                            <span class="lot-time">⏳ 5ч 40м</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bid-buttons-grid">
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +5 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +10 манат</a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn">🔨 +20 манат</a>
-                </div>
+    <!-- Шапка -->
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-icon">🔨</div>
+            <div class="logo-title">
+                <h1>ЛебапТорг</h1>
+                <p>Живой аукцион</p>
             </div>
         </div>
-
-        <!-- ЭКРАН 2: АРХИВ -->
-        <div id="screen-my" class="screen">
-            <div class="section-header" style="margin-top: 0;">
-                <span class="section-title" id="archiveHeader">Архив торгов (Недавно продано)</span>
-            </div>
-            
-            <div class="archive-card">
-                <div class="archive-info">
-                    <h4 id="arch1Title">Смартфон Samsung Galaxy A32</h4>
-                    <span class="archive-status" id="archStatus">Успешно продан</span>
-                </div>
-                <div style="text-align: right;">
-                    <div class="archive-price">1150 m</div>
-                    <div style="font-size: 10px; color: var(--text-secondary);">14 ставок</div>
-                </div>
-            </div>
-
-            <div class="archive-card">
-                <div class="archive-info">
-                    <h4 id="arch2Title">Электросамокат / Самокат дет.</h4>
-                    <span class="archive-status" id="archStatus2">Успешно продан</span>
-                </div>
-                <div style="text-align: right;">
-                    <div class="archive-price">450 m</div>
-                    <div style="font-size: 10px; color: var(--text-secondary);">9 ставок</div>
-                </div>
-            </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="lang-btn">Türkmençe</button>
+            <button class="add-btn">+</button>
         </div>
-
-        <!-- ЭКРАН 3: ДОБАВИТЬ -->
-        <div id="screen-add" class="screen">
-            <div class="empty-screen">
-                <h3 id="addTitleBot">Переход в Telegram-бот</h3>
-                <p id="addSubBot">Для создания лота и загрузки фотографий перейдите в наш официальный бот.</p>
-                <br>
-                <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-action-btn" style="padding: 12px 20px; display: inline-block; font-size: 14px;" id="addBtnBot">Открыть бота</a>
-            </div>
-        </div>
-
-        <!-- ЭКРАН 4: ПРАВИЛА -->
-        <div id="screen-rules" class="screen">
-            <div class="rules-box">
-                <div class="rules-title" id="rulesHeader">Как это работает</div>
-                <div class="rule-item">
-                    <div class="rule-num">1</div>
-                    <div id="ruleText1">Присылаешь фото и стартовую цену — <strong>оплата размещения 7 манат</strong> на номер организатора.</div>
-                </div>
-                <div class="rule-item">
-                    <div class="rule-num">2</div>
-                    <div id="ruleText2">Лот появляется в списке с таймером — <strong>24 часа</strong> на ставки.</div>
-                </div>
-                <div class="rule-item">
-                    <div class="rule-num">3</div>
-                    <div id="ruleText3">Все делают ставки кнопками — видно всю историю торгов.</div>
-                </div>
-                <div class="rule-item">
-                    <div class="rule-num">4</div>
-                    <div id="ruleText4">Время вышло — <strong>победитель</strong> получает контакт продавца напрямую.</div>
-                </div>
-            </div>
-
-            <div class="promo-card">
-                <div class="rules-title" style="font-size: 15px; margin-bottom: 8px;" id="promoHeader">РАЗМЕСТИТЬ ЛОТ</div>
-                <div class="promo-desc" id="promoDesc">Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.</div>
-                <div class="promo-actions">
-                    <a href="tel:+99363778188" class="action-phone">
-                        <span>📞 <span id="callText">Позвонить</span></span>
-                        <span style="font-size: 11px; font-weight: normal;">+993 63 77 81 88</span>
-                    </a>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="action-tg">
-                        <span>✈️ Telegram</span>
-                        <span style="font-size: 11px; font-weight: normal;">@lebaptorg_bot</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Нижнее меню -->
-        <nav class="nav-bar">
-            <a onclick="switchScreen('lots', this)" class="nav-item active">
-                <div>🔨</div>
-                <span id="navLots">Лоты</span>
-            </a>
-            <a onclick="switchScreen('my', this)" class="nav-item">
-                <div>📦</div>
-                <span id="navMy">Архив</span>
-            </a>
-            <a onclick="switchScreen('add', this)" class="nav-item">
-                <div>➕</div>
-                <span id="navAdd">Добавить</span>
-            </a>
-            <a onclick="switchScreen('rules', this)" class="nav-item">
-                <div>📜</div>
-                <span id="navRules">Правила</span>
-            </a>
-        </nav>
     </div>
 
+    <!-- Список товаров -->
+    <div class="container">
+
+        <!-- Лот 1 -->
+        <div class="lot-card">
+            <div class="lot-header">
+                <span class="lot-id">#001</span>
+                <span class="lot-stats">👁 35 просмотров · 4 ставки</span>
+            </div>
+            <div class="lot-content">
+                <div class="lot-img" style="display:flex;align-items:center;justify-content:center;font-size:30px;">🚲</div>
+                <div class="lot-info">
+                    <h3>Велосипед горный Stels</h3>
+                    <div class="lot-price">340 m</div>
+                    <div class="lot-timer">⏳ 40м 46с</div>
+                </div>
+            </div>
+            <div class="bids-grid">
+                <button class="bid-btn main-bid" onclick="makeBid('001', 5)">🔨 +5 манат</button>
+                <button class="bid-btn" onclick="makeBid('001', 10)">🔨 +10 манат</button>
+                <button class="bid-btn" onclick="makeBid('001', 20)">🔨 +20 манат</button>
+            </div>
+        </div>
+
+        <!-- Лот 2 -->
+        <div class="lot-card">
+            <div class="lot-header">
+                <span class="lot-id">#002</span>
+                <span class="lot-stats">👁 19 просмотров · 2 ставки</span>
+            </div>
+            <div class="lot-content">
+                <div class="lot-img" style="display:flex;align-items:center;justify-content:center;font-size:30px;">🪡</div>
+                <div class="lot-info">
+                    <h3>Швейная машина Brother</h3>
+                    <div class="lot-price">180 m</div>
+                    <div class="lot-timer">⏳ 3ч 12м</div>
+                </div>
+            </div>
+            <div class="bids-grid">
+                <button class="bid-btn main-bid" onclick="makeBid('002', 5)">🔨 +5 манат</button>
+                <button class="bid-btn" onclick="makeBid('002', 10)">🔨 +10 манат</button>
+                <button class="bid-btn" onclick="makeBid('002', 20)">🔨 +20 манат</button>
+            </div>
+        </div>
+
+        <!-- Лот 3 -->
+        <div class="lot-card">
+            <div class="lot-header">
+                <span class="lot-id">#003</span>
+                <span class="lot-stats">👁 9 просмотров · 9 ставок</span>
+            </div>
+            <div class="lot-content">
+                <div class="lot-img" style="display:flex;align-items:center;justify-content:center;font-size:30px;">🖱️</div>
+                <div class="lot-info">
+                    <h3>Мышь беспроводная</h3>
+                    <div class="lot-price">150 m</div>
+                    <div class="lot-timer">⏳ 23ч 28м</div>
+                </div>
+            </div>
+            <div class="bids-grid">
+                <button class="bid-btn main-bid" onclick="makeBid('003', 5)">🔨 +5 манат</button>
+                <button class="bid-btn" onclick="makeBid('003', 10)">🔨 +10 манат</button>
+                <button class="bid-btn" onclick="makeBid('003', 20)">🔨 +20 манат</button>
+            </div>
+        </div>
+
+        <!-- Лот 4 -->
+        <div class="lot-card">
+            <div class="lot-header">
+                <span class="lot-id">#004</span>
+                <span class="lot-stats">👁 62 просмотра · 8 ставок</span>
+            </div>
+            <div class="lot-content">
+                <div class="lot-img" style="display:flex;align-items:center;justify-content:center;font-size:30px;">🖥️</div>
+                <div class="lot-info">
+                    <h3>Игровой ПК комплект</h3>
+                    <div class="lot-price">2400 m</div>
+                    <div class="lot-timer">⏳ 5ч 40м</div>
+                </div>
+            </div>
+            <div class="bids-grid">
+                <button class="bid-btn main-bid" onclick="makeBid('004', 5)">🔨 +5 манат</button>
+                <button class="bid-btn" onclick="makeBid('004', 10)">🔨 +10 манат</button>
+                <button class="bid-btn" onclick="makeBid('004', 20)">🔨 +20 манат</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Нижняя панель навигации -->
+    <div class="nav-bar">
+        <a href="#" class="nav-item active"><span class="icon">🔨</span>Лоты</a>
+        <a href="#" class="nav-item"><span class="icon">📦</span>Архив</a>
+        <a href="#" class="nav-item"><span class="icon">➕</span>Добавить</a>
+        <a href="#" class="nav-item"><span class="icon">📜</span>Правила</a>
+    </div>
+
+    <!-- Скрипт отправки данных в Telegram -->
     <script>
-        let lang = 'ru';
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем приложение на весь экран
 
-        const i18n = {
-            ru: {
-                brandTitle: "ЛебапТорг",
-                sub: "Живой аукцион",
-                stat1: "лотов сейчас",
-                stat2: "ставок сегодня",
-                stat3: "заканчивают",
-                catAll: "Все",
-                catTech: "Техника и ПК",
-                catTransport: "Транспорт",
-                catHome: "Дом и утварь",
-                hot: "Горячие лоты",
-                all: "Все лоты",
-                item1: "Мышь беспроводная",
-                item2: "Велосипед горный Stels",
-                item3: "Швейная машина Brother",
-                item4: "Игровой ПК комплект",
-                subBid: "текущая ставка",
-                archiveHeader: "Архив торгов (Недавно продано)",
-                arch1: "Смартфон Samsung Galaxy A32",
-                arch2: "Электросамокат дет.",
-                archStatus: "Успешно продан",
-                addTitleBot: "Переход в Telegram-бот",
-                addSubBot: "Для создания лота и загрузки фотографий перейдите в наш официальный бот.",
-                addBtnBot: "Открыть бота",
-                nav1: "Лоты",
-                nav2: "Архив",
-                nav3: "Добавить",
-                nav4: "Правила",
-                btnText: "Türkmençe",
-                rulesHeader: "Как это работает",
-                rule1: "Присылаешь фото и стартовую цену — <strong>оплата размещения 7 манат</strong> на номер организатора.",
-                rule2: "Лот появляется в списке с таймером — <strong>24 часа</strong> на ставки.",
-                rule3: "Все делают ставки кнопками — видно всю историю торгов.",
-                rule4: "Время вышло — <strong>победитель</strong> получает контакт продавца напрямую.",
-                promoHeader: "РАЗМЕСТИТЬ ЛОТ",
-                promoDesc: "Продаёшь вещь? Заведение? Товар оптом? Организуй свой мини-аукцион — азарт продаёт быстрее, чем обычное объявление.",
-                callText: "Позвонить"
-            },
-            tm: {
-                brandTitle: "LebapTorg",
-                sub: "Janly auksion",
-                stat1: "häzirki lotlar",
-                stat2: "şu günki bäsleşik",
-                stat3: "tamamlanýar",
-                catAll: "Ählisi",
-                catTech: "Tehnika we PK",
-                catTransport: "Ulag",
-                catHome: "Öý we hojalyk",
-                hot: "Gyzgyn lotlar",
-                all: "Ähli lotlar",
-                item1: "Simsiz syçan (Mysh)",
-                item2: "Stels dag welosipedi",
-                item3: "Brother tikin maşyny",
-                item4: "Oýun kompýuter toplumy",
-                subBid: "häzirki baha",
-                archiveHeader: "Auksion arhivi (Satylanlar)",
-                arch1: "Samsung Galaxy A32 smartfony",
-                arch2: "Çagalar üçin samokat",
-                archStatus: "Üstünlikli satyldy",
-                addTitleBot: "Telegram-bota geçmek",
-                addSubBot: "Lot döretmek we surat ýüklemek üçin resmi botumyza geçiň.",
-                addBtnBot: "Bota gir",
-                nav1: "Lotlar",
-                nav2: "Arxiv",
-                nav3: "Goşmak",
-                nav4: "Düzgünler",
-                btnText: "Русский",
-                rulesHeader: "Nädip işleýär",
-                rule1: "Surat we başlangyç bahany ugradýarsyň — ýerleşdirmek tölegi <strong>7 manat</strong> guramaçynyň nomerine.",
-                rule2: "Lot sagat bilen sanawda çykýar — bäsleşik üçin <strong>24 sagat</strong>.",
-                rule3: "Hemmeler düwmeler arkaly bäsleşýär — bäsleşigiň taryhy görünýär.",
-                rule4: "Wagt gutardy — <strong>ýeňiji</strong> satyjynyň nomerini göni alýar.",
-                promoHeader: "LOT GOŞMAK",
-                promoDesc: "Zat satýarsyňyzmy? Edara? Haryt köpçülikleýin? Öz auksionyňyzy guruň — bäsleşik çalt satmaga kömek edýär.",
-                callText: "Jaň etmek"
+        function makeBid(lotId, amount) {
+            // Легкая вибрация телефона при клике
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
             }
-        };
 
-        function switchScreen(screenId, element) {
-            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-            document.getElementById('screen-' + screenId).classList.add('active');
-
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-        }
-
-        function filterCat(category, element) {
-            document.querySelectorAll('.cat-chip').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-
-            const lots = document.querySelectorAll('.lot-card');
-            lots.forEach(lot => {
-                if (category === 'all' || lot.getAttribute('data-category') === category) {
-                    lot.style.display = 'block';
-                } else {
-                    lot.style.display = 'none';
-                }
+            // Формируем данные и отправляем боту
+            let data = JSON.stringify({
+                action: "bid",
+                lot: lotId,
+                amount: amount
             });
-        }
 
-        function toggleLang() {
-            lang = lang === 'ru' ? 'tm' : 'ru';
-            const t = i18n[lang];
-
-            document.getElementById('langBtn').innerText = t.btnText;
-            document.getElementById('brandTitle').innerText = t.brandTitle;
-            document.getElementById('brandSub').innerText = t.sub;
-            document.getElementById('stat1').innerText = t.stat1;
-            document.getElementById('stat2').innerText = t.stat2;
-            document.getElementById('stat3').innerText = t.stat3;
-            document.getElementById('catAll').innerText = t.catAll;
-            document.getElementById('catTech').innerText = t.catTech;
-            document.getElementById('catTransport').innerText = t.catTransport;
-            document.getElementById('catHome').innerText = t.catHome;
-            document.getElementById('hotTitle').innerText = t.hot;
-            document.getElementById('allTitle').innerText = t.all;
-            document.getElementById('item1Title').innerText = t.item1;
-            document.getElementById('item2Title').innerText = t.item2;
-            document.getElementById('item3Title').innerText = t.item3;
-            document.getElementById('item4Title').innerText = t.item4;
-            document.getElementById('item1Sub').innerText = t.subBid;
-            document.getElementById('item2Sub').innerText.innerText = t.subBid; // исправлено
-            document.getElementById('item3Sub').innerText = t.subBid;
-            document.getElementById('item4Sub').innerText = t.subBid;
-            document.getElementById('archiveHeader').innerText = t.archiveHeader;
-            document.getElementById('arch1Title').innerText = t.arch1;
-            document.getElementById('arch2Title').innerText = t.arch2;
-            document.getElementById('archStatus').innerText = t.archStatus;
-            document.getElementById('archStatus2').innerText = t.archStatus;
-            document.getElementById('addTitleBot').innerText = t.addTitleBot;
-            document.getElementById('addSubBot').innerText = t.addSubBot;
-            document.getElementById('addBtnBot').innerText = t.addBtnBot;
-            document.getElementById('navLots').innerText = t.nav1;
-            document.getElementById('navMy').innerText = t.nav2;
-            document.getElementById('navAdd').innerText = t.nav3;
-            document.getElementById('navRules').innerText = t.nav4;
-            document.getElementById('rulesHeader').innerText = t.rulesHeader;
-            document.getElementById('ruleText1').innerHTML = t.rule1;
-            document.getElementById('ruleText2').innerHTML = t.rule2;
-            document.getElementById('ruleText3').innerHTML = t.rule3;
-            document.getElementById('ruleText4').innerHTML = t.rule4;
-            document.getElementById('promoHeader').innerText = t.promoHeader;
-            document.getElementById('promoDesc').innerText = t.promoDesc;
-            document.getElementById('callText').innerText = t.callText;
+            if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) {
+                tg.sendData(data); // Отправляем данные в бот и закрываем Mini App
+            } else {
+                // Если открыто в обычном браузере для теста
+                alert('Ставка +' + amount + ' манат на лот #' + lotId + ' отправлена!');
+            }
         }
     </script>
 </body>
-</html>                    
+</html>
