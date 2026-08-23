@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+      <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ЛебапТорг - Живой аукцион</title>
     <style>
         :root { 
@@ -13,50 +13,64 @@
             --text: #ffffff; 
             --text-secondary: #888888; 
         }
-        body { 
+        * { box-sizing: border-box; }
+        html, body { 
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
             background: var(--bg); 
             color: var(--text); 
             margin: 0; 
             padding: 0; 
-            padding-bottom: 90px; 
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Блокируем системный скролл Telegram, управляем им внутри */
         }
+
+        /* Главный каркас на весь экран */
+        .app-layout {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
         header { 
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
-            padding: 15px 20px; 
-            background: rgba(26, 26, 26, 0.9);
-            backdrop-filter: blur(10px);
+            padding: 12px 15px; 
+            background: rgba(26, 26, 26, 0.95);
             border-bottom: 1px solid var(--border); 
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            flex-shrink: 0;
         }
         .logo-area { display: flex; align-items: center; gap: 10px; }
         .logo-icon { background: var(--accent); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-        .logo-text h1 { font-size: 18px; margin: 0; font-weight: bold; }
-        .logo-text p { font-size: 11px; margin: 0; color: var(--text-secondary); }
+        .logo-text h1 { font-size: 16px; margin: 0; font-weight: bold; }
+        .logo-text p { font-size: 10px; margin: 0; color: var(--text-secondary); }
         
         .header-right { display: flex; align-items: center; gap: 10px; }
-        .lang-btn { background: var(--border); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s; }
-        .lang-btn:active { transform: scale(0.95); }
+        .lang-btn { background: var(--border); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
         .add-btn-top { background: var(--accent); color: white; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; font-weight: bold; }
 
-        .container { padding: 15px; max-width: 600px; margin: 0 auto; }
+        /* Прокручиваемая область посередине */
+        .container { 
+            flex: 1;
+            overflow-y: auto; /* Скроллится только эта часть */
+            -webkit-overflow-scrolling: touch;
+            padding: 15px; 
+            max-width: 600px; 
+            width: 100%;
+            margin: 0 auto; 
+        }
         
         /* Статистика */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
-        .stat-num { font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
-        .stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+        .stat-num { font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 2px; }
+        .stat-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; }
 
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px 0; }
-        .section-title { font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 10px 0; }
+        .section-title { font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
         
-        /* Индикатор живого эфира */
         .live-dot { width: 8px; height: 8px; background: #00ff66; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #00ff66; animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 
@@ -65,21 +79,28 @@
         /* Карточки лотов */
         .lot-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; position: relative; }
         .lot-img-wrap { position: relative; width: 85px; height: 85px; flex-shrink: 0; }
-        .lot-img { width: 100%; height: 100%; background: #222; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #666; font-size: 10px; }
+        .lot-img { width: 100%; height: 100%; background: #222; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; font-size: 10px; }
         .lot-badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); font-size: 10px; padding: 2px 5px; border-radius: 4px; color: #fff; }
         
         .lot-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .lot-title { font-weight: bold; font-size: 14px; margin: 0 0 4px 0; line-height: 1.2; }
+        .lot-title { font-weight: bold; font-size: 13px; margin: 0 0 4px 0; line-height: 1.2; }
         .lot-price-block { display: flex; align-items: baseline; gap: 5px; }
-        .lot-price { color: var(--accent); font-weight: bold; font-size: 16px; }
+        .lot-price { color: var(--accent); font-weight: bold; font-size: 15px; }
         .lot-price-sub { font-size: 11px; color: var(--text-secondary); }
         
-        .lot-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+        .lot-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
         .lot-time { font-size: 11px; color: #ff9900; display: flex; align-items: center; gap: 4px; }
-        .bid-btn { background: var(--accent); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; }
+        .bid-btn { background: var(--accent); color: white; border: none; padding: 5px 10px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; }
 
-        /* Нижняя навигация */
-        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+        /* Нижняя фиксированная навигация */
+        .nav-bar { 
+            flex-shrink: 0;
+            background: var(--card); 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 8px 0; 
+        }
         .nav-item { text-align: center; color: var(--text-secondary); text-decoration: none; font-size: 11px; }
         .nav-item.active { color: var(--accent); }
         .nav-item div { font-size: 18px; margin-bottom: 2px; }
@@ -87,154 +108,155 @@
 </head>
 <body>
 
-    <header>
-        <div class="logo-area">
-            <div class="logo-icon">🔨</div>
-            <div class="logo-text">
-                <h1 id="brandTitle">ЛебапТорг</h1>
-                <p id="brandSub">Живой аукцион</p>
+    <div class="app-layout">
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">🔨</div>
+                <div class="logo-text">
+                    <h1 id="brandTitle">ЛебапТорг</h1>
+                    <p id="brandSub">Живой аукцион</p>
+                </div>
             </div>
-        </div>
-        <div class="header-right">
-            <button class="lang-btn" onclick="toggleLang()" id="langBtn">Türkmençe</button>
-            <a href="https://t.me/lebaptorg_bot" target="_blank" class="add-btn-top">+</a>
-        </div>
-    </header>
+            <div class="header-right">
+                <button class="lang-btn" onclick="toggleLang()" id="langBtn">Türkmençe</button>
+                <a href="https://t.me/lebaptorg_bot" target="_blank" class="add-btn-top">+</a>
+            </div>
+        </header>
 
-    <div class="container">
-        <!-- Блоки статистики -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-num">4</div>
-                <div class="stat-label" id="stat1">лотов сейчас</div>
+        <div class="container">
+            <!-- Статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-num">4</div>
+                    <div class="stat-label" id="stat1">лотов сейчас</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">22</div>
+                    <div class="stat-label" id="stat2">ставок сегодня</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">2</div>
+                    <div class="stat-label" id="stat3">заканчивают</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-num">22</div>
-                <div class="stat-label" id="stat2">ставок сегодня</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-num">2</div>
-                <div class="stat-label" id="stat3">заканчивают</div>
-            </div>
-        </div>
 
-        <!-- Горячие лоты -->
-        <div class="section-header">
-            <span class="section-title"><span class="live-dot"></span> <span id="hotTitle">Горячие лоты</span></span>
-            <span class="section-count">2 шт.</span>
-        </div>
-
-        <!-- Лот 1: Ковёр -->
-        <div class="lot-card">
-            <div class="lot-img-wrap">
-                <div class="lot-badge">#003</div>
-                <div class="lot-img">Фото</div>
+            <!-- Горячие лоты -->
+            <div class="section-header">
+                <span class="section-title"><span class="live-dot"></span> <span id="hotTitle">Горячие лоты</span></span>
+                <span class="section-count">2 шт.</span>
             </div>
-            <div class="lot-info">
-                <div>
-                    <h3 class="lot-title" id="item1Title">Ковёр туркменский ручной работы</h3>
-                    <div class="lot-price-block">
-                        <span class="lot-price">520 m</span>
-                        <span class="lot-price-sub" id="item1Sub">текущая ставка</span>
+
+            <!-- Лот 1: Ковёр -->
+            <div class="lot-card">
+                <div class="lot-img-wrap">
+                    <div class="lot-badge">#003</div>
+                    <div class="lot-img">Фото</div>
+                </div>
+                <div class="lot-info">
+                    <div>
+                        <h3 class="lot-title" id="item1Title">Ковёр туркменский ручной работы</h3>
+                        <div class="lot-price-block">
+                            <span class="lot-price">520 m</span>
+                            <span class="lot-price-sub" id="item1Sub">текущая ставка</span>
+                        </div>
+                    </div>
+                    <div class="lot-footer">
+                        <span class="lot-time">⏳ 19м 57с</span>
+                        <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
                     </div>
                 </div>
-                <div class="lot-footer">
-                    <span class="lot-time">⏳ 19м 57с</span>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
-                </div>
             </div>
-        </div>
 
-        <!-- Лот 2: Велосипед -->
-        <div class="lot-card">
-            <div class="lot-img-wrap">
-                <div class="lot-badge">#001</div>
-                <div class="lot-img">Фото</div>
-            </div>
-            <div class="lot-info">
-                <div>
-                    <h3 class="lot-title" id="item2Title">Велосипед горный Stels</h3>
-                    <div class="lot-price-block">
-                        <span class="lot-price">340 m</span>
-                        <span class="lot-price-sub" id="item2Sub">текущая ставка</span>
+            <!-- Лот 2: Велосипед -->
+            <div class="lot-card">
+                <div class="lot-img-wrap">
+                    <div class="lot-badge">#001</div>
+                    <div class="lot-img">Фото</div>
+                </div>
+                <div class="lot-info">
+                    <div>
+                        <h3 class="lot-title" id="item2Title">Велосипед горный Stels</h3>
+                        <div class="lot-price-block">
+                            <span class="lot-price">340 m</span>
+                            <span class="lot-price-sub" id="item2Sub">текущая ставка</span>
+                        </div>
+                    </div>
+                    <div class="lot-footer">
+                        <span class="lot-time">⏳ 40м 46с</span>
+                        <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
                     </div>
                 </div>
-                <div class="lot-footer">
-                    <span class="lot-time">⏳ 40м 46с</span>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
+            </div>
+
+            <!-- Все лоты -->
+            <div class="section-header">
+                <span class="section-title" id="allTitle">Все лоты</span>
+                <span class="section-count">4 шт.</span>
+            </div>
+
+            <!-- Лот 3: Швейная машина -->
+            <div class="lot-card">
+                <div class="lot-img-wrap">
+                    <div class="lot-badge">#002</div>
+                    <div class="lot-img">Фото</div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Все лоты -->
-        <div class="section-header">
-            <span class="section-title" id="allTitle">Все лоты</span>
-            <span class="section-count">4 шт.</span>
-        </div>
-
-        <!-- Лот 3: Швейная машина -->
-        <div class="lot-card">
-            <div class="lot-img-wrap">
-                <div class="lot-badge">#002</div>
-                <div class="lot-img">Фото</div>
-            </div>
-            <div class="lot-info">
-                <div>
-                    <h3 class="lot-title" id="item3Title">Швейная машина Brother</h3>
-                    <div class="lot-price-block">
-                        <span class="lot-price">180 m</span>
-                        <span class="lot-price-sub" id="item3Sub">текущая ставка</span>
+                <div class="lot-info">
+                    <div>
+                        <h3 class="lot-title" id="item3Title">Швейная машина Brother</h3>
+                        <div class="lot-price-block">
+                            <span class="lot-price">180 m</span>
+                            <span class="lot-price-sub" id="item3Sub">текущая ставка</span>
+                        </div>
+                    </div>
+                    <div class="lot-footer">
+                        <span class="lot-time">⏳ 3ч 12м</span>
+                        <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
                     </div>
                 </div>
-                <div class="lot-footer">
-                    <span class="lot-time">⏳ 3ч 12м</span>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+5 m</a>
-                </div>
             </div>
-        </div>
 
-        <!-- Лот 4: Компьютер -->
-        <div class="lot-card">
-            <div class="lot-img-wrap">
-                <div class="lot-badge">#004</div>
-                <div class="lot-img">Фото</div>
-            </div>
-            <div class="lot-info">
-                <div>
-                    <h3 class="lot-title" id="item4Title">Игровой ПК комплект</h3>
-                    <div class="lot-price-block">
-                        <span class="lot-price">2400 m</span>
-                        <span class="lot-price-sub" id="item4Sub">текущая ставка</span>
+            <!-- Лот 4: Компьютер -->
+            <div class="lot-card">
+                <div class="lot-img-wrap">
+                    <div class="lot-badge">#004</div>
+                    <div class="lot-img">Фото</div>
+                </div>
+                <div class="lot-info">
+                    <div>
+                        <h3 class="lot-title" id="item4Title">Игровой ПК комплект</h3>
+                        <div class="lot-price-block">
+                            <span class="lot-price">2400 m</span>
+                            <span class="lot-price-sub" id="item4Sub">текущая ставка</span>
+                        </div>
+                    </div>
+                    <div class="lot-footer">
+                        <span class="lot-time">⏳ 5ч 40м</span>
+                        <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+10 m</a>
                     </div>
                 </div>
-                <div class="lot-footer">
-                    <span class="lot-time">⏳ 5ч 40м</span>
-                    <a href="https://t.me/lebaptorg_bot" target="_blank" class="bid-btn">+10 m</a>
-                </div>
             </div>
         </div>
 
+        <!-- Нижнее меню -->
+        <nav class="nav-bar">
+            <a href="#" class="nav-item active">
+                <div>🏠</div>
+                <span id="navLots">Лоты</span>
+            </a>
+            <a href="#" class="nav-item">
+                <div>📦</div>
+                <span id="navMy">Мои лоты</span>
+            </a>
+            <a href="https://t.me/lebaptorg_bot" target="_blank" class="nav-item">
+                <div>➕</div>
+                <span id="navAdd">Добавить</span>
+            </a>
+            <a href="#" class="nav-item">
+                <div>📜</div>
+                <span id="navRules">Правила</span>
+            </a>
+        </nav>
     </div>
-
-    <!-- Нижнее меню -->
-    <nav class="nav-bar">
-        <a href="#" class="nav-item active">
-            <div>🏠</div>
-            <span id="navLots">Лоты</span>
-        </a>
-        <a href="#" class="nav-item">
-            <div>📦</div>
-            <span id="navMy">Мои лоты</span>
-        </a>
-        <a href="https://t.me/lebaptorg_bot" target="_blank" class="nav-item">
-            <div>➕</div>
-            <span id="navAdd">Добавить</span>
-        </a>
-        <a href="#" class="nav-item">
-            <div>📜</div>
-            <span id="navRules">Правила</span>
-        </a>
-    </nav>
 
     <script>
         let lang = 'ru';
@@ -307,4 +329,4 @@
         }
     </script>
 </body>
-</html>
+</html>                          
